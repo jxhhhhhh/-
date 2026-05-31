@@ -1,0 +1,17 @@
+E:\project\uml\partner\校园学习搭子匹配系统\src\main\java\com\campus\studybuddy\controller\BaseServlet.java
+E:\project\uml\partner\校园学习搭子匹配系统\src\main\java\com\campus\studybuddy\controller\ChatServlet.java
+E:\project\uml\partner\校园学习搭子匹配系统\src\main\java\com\campus\studybuddy\controller\AIServlet.java
+E:\project\uml\partner\校园学习搭子匹配系统\src\main\java\com\campus\studybuddy\dao\DemandDAO.java
+E:\project\uml\partner\校园学习搭子匹配系统\src\main\java\com\campus\studybuddy\model\User.java
+E:\project\uml\partner\校园学习搭子匹配系统\src\main\java\com\campus\studybuddy\controller\DemandServlet.java
+E:\project\uml\partner\校园学习搭子匹配系统\src\main\java\com\campus\studybuddy\model\ChatMessage.java
+E:\project\uml\partner\校园学习搭子匹配系统\src\main\java\com\campus\studybuddy\dao\DBUtil.java
+E:\project\uml\partner\校园学习搭子匹配系统\src\main\java\com\campus\studybuddy\service\MatchingService.java
+E:\project\uml\partner\校园学习搭子匹配系统\src\main\java\com\campus\studybuddy\controller\RatingServlet.java
+E:\project\uml\partner\校园学习搭子匹配系统\src\main\java\com\campus\studybuddy\controller\UserServlet.java
+E:\project\uml\partner\校园学习搭子匹配系统\src\main\java\com\campus\studybuddy\util\MD5Util.java
+E:\project\uml\partner\校园学习搭子匹配系统\src\main\java\com\campus\studybuddy\service\UserService.java
+E:\project\uml\partner\校园学习搭子匹配系统\src\main\java\com\campus\studybuddy\controller\MatchServlet.java
+E:\project\uml\partner\校园学习搭子匹配系统\src\main\java\com\campus\studybuddy\dao\UserDAO.java
+E:\project\uml\partner\校园学习搭子匹配系统\src\main\java\com\campus\studybuddy\model\StudyDemand.java
+E:\project\uml\partner\校园学习搭子匹配系统\src\main\java\com\campus\studybuddy\dao\ChatDAO.java
