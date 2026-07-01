@@ -1,0 +1,321 @@
+@startuml 设计类图
+title 校园学习搭子匹配系统 - 设计类图
+
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam linetype ortho
+skinparam nodesep 60
+skinparam ranksep 40
+
+' ========================================
+'  控制层（Servlet）
+' ========================================
+package "控制层 (Controller)" <<Rectangle>> {
+
+  abstract class BaseServlet {
+    +{abstract} doGet(req, resp): void
+    +{abstract} doPost(req, resp): void
+    #route(req, resp): void
+  }
+
+  class UserServlet {
+    +register(req, resp): String
+    +login(req, resp): String
+    +logout(req, resp): String
+    +getCurrentUser(req, resp): String
+    +update(req, resp): String
+  }
+
+  class DemandServlet {
+    +publish(req, resp): String
+    +list(req, resp): String
+    +detail(req, resp): String
+    +myDemands(req, resp): String
+    +update(req, resp): String
+    +delete(req, resp): String
+  }
+
+  class MatchServlet {
+    +recommend(req, resp): String
+    +sendRequest(req, resp): String
+    +accept(req, resp): String
+    +reject(req, resp): String
+    +myRequests(req, resp): String
+  }
+
+  class ChatServlet {
+    +send(req, resp): String
+    +history(req, resp): String
+    +myPartners(req, resp): String
+  }
+
+  class RatingServlet {
+    +submit(req, resp): String
+    +myRatings(req, resp): String
+  }
+
+  class StudyGroupServlet {
+    +create(req, resp): String
+    +list(req, resp): String
+    +myGroups(req, resp): String
+    +join(req, resp): String
+    +leave(req, resp): String
+    +dismiss(req, resp): String
+  }
+}
+
+' ========================================
+'  服务层（Service）
+' ========================================
+package "服务层 (Service)" <<Rectangle>> {
+
+  class UserService {
+    +register(user): User
+    +login(username, password): User
+  }
+
+  class MatchingService {
+    +getRecommendations(user, limit): List<MatchResult>
+    -calculateSubjectScore(t1, t2): double
+    -calculateTimeScore(s1, s2): double
+    -calculateLocationScore(l1, l2): double
+    -calculateReputationScore(rep): double
+    -calculateMethodScore(m1, m2): double
+    -calculateCategoryBonus(c1, c2): double
+  }
+
+  class MatchResult <<inner>> {
+    -user: User
+    -score: double
+    -subjectScore: double
+    -timeScore: double
+    -locationScore: double
+    -reputationScore: double
+    -methodScore: double
+    -categoryScore: double
+  }
+}
+
+' ========================================
+'  数据访问层（DAO）
+' ========================================
+package "数据访问层 (DAO)" <<Rectangle>> {
+
+  class UserDAO {
+    +insert(user): int
+    +findByUsername(name): User
+    +findById(id): User
+    +findByIds(ids): Map
+    +findCandidates(excludeId): List<User>
+    +update(user): boolean
+    +updateReputation(uid, rep): boolean
+  }
+
+  class DemandDAO {
+    +insert(demand): int
+    +findById(id): StudyDemand
+    +findLatestByUserId(uid): StudyDemand
+    +findByCategory(cat): List
+    +findByUserId(uid): List
+    +update(demand): boolean
+    +delete(id): boolean
+  }
+
+  class MatchRequestDAO {
+    +insert(req): int
+    +findById(id): MatchRequest
+    +findSentByUserId(uid): List
+    +findReceivedByUserId(uid): List
+    +updateStatus(id, status): boolean
+  }
+
+  class MatchRecordDAO {
+    +insert(record): int
+    +findActiveByUsers(uid1, uid2): MatchRecord
+    +findByUserId(uid): List
+  }
+
+  class ChatDAO {
+    +insert(msg): int
+    +findByUsers(uid1, uid2, limit): List
+    +findPartnerIds(uid): List
+    +markAsReadByPair(receiverId, senderId): int
+    +getUnreadCount(receiverId, senderId): int
+    +getLastMessage(uid1, uid2): ChatMessage
+  }
+
+  class RatingDAO {
+    +insert(rating): int
+    +findByRaterId(rid): List
+    +findByRatedId(rid): List
+    +getAverageRating(uid): double
+  }
+
+  class StudyGroupDAO {
+    +insert(group): int
+    +findById(id): StudyGroup
+    +findAll(): List
+    +findByUserId(uid): List
+    +delete(id): boolean
+    +join(gid, uid): boolean
+    +leave(gid, uid): boolean
+    +getMemberIds(gid): List
+  }
+
+  class DBUtil <<utility>> {
+    +{static} getConnection(): Connection
+    +{static} close(conn, ps, rs): void
+  }
+}
+
+' ========================================
+'  实体类（Entity）
+' ========================================
+package "实体类 (Entity)" <<Rectangle>> {
+
+  class User {
+    -userId: int
+    -username: String
+    -password: String
+    -name: String
+    -gender: String
+    -department: String
+    -grade: String
+    -phone: String
+    -subjectTags: String
+    -studyPreference: String
+    -reputation: double
+    -isAdmin: boolean
+    -createTime: Timestamp
+  }
+
+  class StudyDemand {
+    -demandId: int
+    -userId: int
+    -category: String
+    -subjectTag: String
+    -goal: String
+    -schedule: String
+    -locationPref: String
+    -studyMethod: String
+    -status: String
+    -createTime: Timestamp
+  }
+
+  class MatchRequest {
+    -requestId: int
+    -senderId: int
+    -receiverId: int
+    -demandId: int
+    -message: String
+    -status: String
+    -createTime: Timestamp
+  }
+
+  class MatchRecord {
+    -matchId: int
+    -userAId: int
+    -userBId: int
+    -demandId: int
+    -matchScore: double
+    -matchTime: Timestamp
+    -status: String
+  }
+
+  class ChatMessage {
+    -messageId: int
+    -senderId: int
+    -receiverId: int
+    -content: String
+    -sendTime: Timestamp
+    -isRead: boolean
+    -messageType: String
+  }
+
+  class Rating {
+    -ratingId: int
+    -raterId: int
+    -ratedId: int
+    -matchId: int
+    -score: int
+    -content: String
+    -createTime: Timestamp
+  }
+
+  class StudyGroup {
+    -groupId: int
+    -name: String
+    -creatorId: int
+    -description: String
+    -maxMembers: int
+    -createTime: Timestamp
+  }
+
+  class GroupMember {
+    -memberId: int
+    -groupId: int
+    -userId: int
+    -role: String
+    -joinTime: Timestamp
+  }
+}
+
+' ========================================
+'  继承关系
+' ========================================
+BaseServlet <|-- UserServlet
+BaseServlet <|-- DemandServlet
+BaseServlet <|-- MatchServlet
+BaseServlet <|-- ChatServlet
+BaseServlet <|-- RatingServlet
+BaseServlet <|-- StudyGroupServlet
+
+' ========================================
+'  控制层 → 服务层 / DAO 层
+' ========================================
+UserServlet ..> UserService : <<use>>
+UserServlet ..> UserDAO : <<use>>
+DemandServlet ..> DemandDAO : <<use>>
+MatchServlet ..> MatchingService : <<use>>
+MatchServlet ..> MatchRequestDAO : <<use>>
+MatchServlet ..> MatchRecordDAO : <<use>>
+ChatServlet ..> ChatDAO : <<use>>
+ChatServlet ..> MatchRecordDAO : <<use>>
+RatingServlet ..> RatingDAO : <<use>>
+RatingServlet ..> MatchRecordDAO : <<use>>
+StudyGroupServlet ..> StudyGroupDAO : <<use>>
+
+' ========================================
+'  服务层 → DAO 层
+' ========================================
+UserService ..> UserDAO : <<use>>
+MatchingService ..> UserDAO : <<use>>
+MatchingService ..> DemandDAO : <<use>>
+MatchingService ..> MatchRecordDAO : <<use>>
+MatchingService +-- MatchResult
+
+' ========================================
+'  DAO 层 → 实体类
+' ========================================
+UserDAO ..> User : 操作
+DemandDAO ..> StudyDemand : 操作
+MatchRequestDAO ..> MatchRequest : 操作
+MatchRecordDAO ..> MatchRecord : 操作
+ChatDAO ..> ChatMessage : 操作
+RatingDAO ..> Rating : 操作
+StudyGroupDAO ..> StudyGroup : 操作
+StudyGroupDAO ..> GroupMember : 操作
+
+' ========================================
+'  实体类间关系
+' ========================================
+User "1" --> "*" StudyDemand : 发布
+User "1" --> "*" MatchRequest : 发送/接收
+User "1" --> "*" ChatMessage : 发送/接收
+User "1" --> "*" Rating : 评价/被评价
+User "1" --> "*" GroupMember : 属于
+StudyDemand "1" --> "*" MatchRequest : 关联
+MatchRequest "1" --> "0..1" MatchRecord : 生成
+StudyGroup "1" --> "*" GroupMember : 包含
+
+@enduml

@@ -1,0 +1,63 @@
+@startuml VOPC类图_即时聊天
+title UC10 即时聊天 - VOPC参与类图
+
+skinparam classAttributeIconSize 0
+
+class "chat.jsp" <<boundary>> {
+  +渲染侧边栏搭子列表()
+  +显示未读角标()
+  +显示消息预览()
+  +渲染聊天消息区()
+  +发送消息()
+  +轮询刷新()
+}
+
+class "ChatServlet" <<control>> {
+  -chatDAO: ChatDAO
+  -matchRecordDAO: MatchRecordDAO
+  -userDAO: UserDAO
+  -gson: Gson
+  +send(req, resp): String
+  +history(req, resp): String
+  +myPartners(req, resp): String
+}
+
+class "ChatDAO" <<dao>> {
+  +insert(message: ChatMessage): int
+  +findByUsers(uid1, uid2, limit): List<ChatMessage>
+  +findPartnerIds(userId): List<Integer>
+  +markAsReadByPair(senderId, receiverId): boolean
+  +getUnreadCount(senderId, receiverId): int
+  +getLastMessage(userId, partnerId): ChatMessage
+}
+
+class "ChatMessage" <<entity>> {
+  -messageId: int
+  -senderId: int
+  -receiverId: int
+  -content: String
+  -sendTime: Timestamp
+  -isRead: boolean
+  -messageType: String
+}
+
+class "MatchRecord" <<entity>> {
+  -matchId: int
+  -userAId: int
+  -userBId: int
+  -status: String
+}
+
+class "User" <<entity>> {
+  -userId: int
+  -username: String
+  -name: String
+}
+
+"chat.jsp" --> "ChatServlet" : HTTP POST /chat?action=send|history|myPartners
+"ChatServlet" --> "ChatDAO" : insert() / findByUsers() / markAsReadByPair()
+"ChatServlet" --> "MatchRecordDAO" : 查询搭子关系
+"ChatDAO" --> "ChatMessage" : 创建/返回
+"ChatServlet" --> "User" : 查询搭子信息
+
+@enduml

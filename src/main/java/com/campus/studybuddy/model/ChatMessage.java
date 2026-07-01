@@ -12,6 +12,7 @@ public class ChatMessage implements Serializable {
     private String content;
     private Date sendTime;
     private boolean isRead;
+    private String messageType; // text / system
 
     public ChatMessage() {
         this.sendTime = new Date();
@@ -35,4 +36,7 @@ public class ChatMessage implements Serializable {
 
     public boolean isRead() { return isRead; }
     public void setRead(boolean read) { isRead = read; }
+
+    public String getMessageType() { return messageType; }
+    public void setMessageType(String messageType) { this.messageType = messageType; }
 }

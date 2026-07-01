@@ -18,10 +18,7 @@ CREATE TABLE IF NOT EXISTS user (
     study_preference TEXT COMMENT '学习偏好',
     reputation DOUBLE DEFAULT 5.0 COMMENT '信誉度',
     create_time TIMESTAMP DEFAULT CURRENT_TIMESTAMP COMMENT '注册时间',
-    -- AI相关字段（可选配置）
-    ai_api_type VARCHAR(20) COMMENT 'AI API类型(openai/baidu/ali/tencent)',
-    ai_api_key VARCHAR(500) COMMENT 'AI API密钥',
-    ai_api_endpoint VARCHAR(500) COMMENT 'AI API端点地址',
+    is_admin BOOLEAN DEFAULT FALSE COMMENT '是否管理员',
     INDEX idx_username (username),
     INDEX idx_department (department)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='用户表';
@@ -60,7 +57,8 @@ CREATE TABLE IF NOT EXISTS match_request (
     FOREIGN KEY (demand_id) REFERENCES study_demand(demand_id) ON DELETE CASCADE,
     INDEX idx_sender_id (sender_id),
     INDEX idx_receiver_id (receiver_id),
-    INDEX idx_status (status)
+    INDEX idx_status (status),
+    INDEX idx_request_pair (sender_id, receiver_id, status)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='匹配请求表';
 
 -- 匹配记录表
@@ -69,6 +67,7 @@ CREATE TABLE IF NOT EXISTS match_record (
     user_a_id INT NOT NULL COMMENT '用户A ID',
     user_b_id INT NOT NULL COMMENT '用户B ID',
     demand_id INT COMMENT '关联需求ID',
+    match_score DECIMAL(5,2) DEFAULT 0 COMMENT '匹配分数',
     match_time TIMESTAMP DEFAULT CURRENT_TIMESTAMP COMMENT '匹配时间',
     end_time DATETIME COMMENT '结束时间',
     status VARCHAR(20) DEFAULT 'active' COMMENT '状态(active/completed/cancelled)',
@@ -77,7 +76,8 @@ CREATE TABLE IF NOT EXISTS match_record (
     FOREIGN KEY (demand_id) REFERENCES study_demand(demand_id) ON DELETE SET NULL,
     INDEX idx_user_a_id (user_a_id),
     INDEX idx_user_b_id (user_b_id),
-    INDEX idx_status (status)
+    INDEX idx_status (status),
+    INDEX idx_match_pair (user_a_id, user_b_id, status)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='匹配记录表';
 
 -- 聊天消息表
@@ -86,13 +86,15 @@ CREATE TABLE IF NOT EXISTS chat_message (
     sender_id INT NOT NULL COMMENT '发送者ID',
     receiver_id INT NOT NULL COMMENT '接收者ID',
     content TEXT NOT NULL COMMENT '消息内容',
+    message_type VARCHAR(20) DEFAULT 'text' COMMENT '消息类型(text/system)',
     send_time TIMESTAMP DEFAULT CURRENT_TIMESTAMP COMMENT '发送时间',
     is_read BOOLEAN DEFAULT FALSE COMMENT '已读标记',
     FOREIGN KEY (sender_id) REFERENCES user(user_id) ON DELETE CASCADE,
     FOREIGN KEY (receiver_id) REFERENCES user(user_id) ON DELETE CASCADE,
     INDEX idx_sender_id (sender_id),
     INDEX idx_receiver_id (receiver_id),
-    INDEX idx_send_time (send_time)
+    INDEX idx_send_time (send_time),
+    INDEX idx_chat_pair (sender_id, receiver_id, send_time)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='聊天消息表';
 
 -- 评价表
@@ -139,13 +141,33 @@ CREATE TABLE IF NOT EXISTS group_member (
     INDEX idx_user_id (user_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='小组成员表';
 
--- 插入测试数据
-INSERT INTO user (username, password, name, gender, department, grade, phone, subject_tags, study_preference) VALUES
-('2021001001', 'e10adc3949ba59abbe56e057f20f883e', '张三', '男', '计算机学院', '2021级', '13800138001', 'Java,数据结构,算法', '喜欢在图书馆学习'),
-('2021001002', 'e10adc3949ba59abbe56e057f20f883e', '李四', '女', '计算机学院', '2021级', '13800138002', 'Java,Python,机器学习', '喜欢在实验室学习'),
-('2021001003', 'e10adc3949ba59abbe56e057f20f883e', '王五', '男', '数学学院', '2022级', '13800138003', '数学,物理,竞赛', '喜欢在自习室学习');
+-- ==================== 测试数据 ====================
 
-INSERT INTO study_demand (user_id, subject_tag, goal, schedule, location_pref, status) VALUES
-(1, 'Java', '寻找一起学习Java的伙伴，准备秋招', '周一至周五晚上7-9点', '图书馆', 'pending'),
-(2, '机器学习', '寻找机器学习方向的研友，一起复盘论文', '周末全天', '实验室', 'pending'),
-(3, '数学', '寻找一起参加数学竞赛的伙伴', '周六周日上午9-12点', '教学楼', 'pending');
+-- 插入测试用户（6个）
+INSERT INTO user (username, password, name, gender, department, grade, phone, subject_tags, study_preference) VALUES
+('2021001001', 'e10adc3949ba59abbe56e057f20f883e', 'jxh', '男', '计算机学院', '2021级', '13800138001', 'Java,数据结构,算法', '喜欢在图书馆学习，互相讲解题目'),
+('2021001002', 'e10adc3949ba59abbe56e057f20f883e', 'jxh', '女', '计算机学院', '2021级', '13800138002', 'Java,Python,机器学习', '喜欢在实验室学习，讨论技术问题'),
+('2021001003', 'e10adc3949ba59abbe56e057f20f883e', 'jxh', '男', '数学学院', '2022级', '13800138003', '数学,物理,竞赛', '喜欢在自习室学习，互相出题训练'),
+('2021001004', 'e10adc3949ba59abbe56e057f20f883e', 'jxh', '女', '外语学院', '2021级', '13800138004', '英语,四六级,考研', '喜欢线上学习，互相督促打卡'),
+('2021001005', 'e10adc3949ba59abbe56e057f20f883e', 'jxh', '男', '计算机学院', '2022级', '13800138005', '算法,数据结构,秋招', '喜欢刷题，互相讲解算法思路'),
+('2021001006', 'e10adc3949ba59abbe56e057f20f883e', 'jxh', '女', '理学院', '2021级', '13800138006', '数学,高数,线性代数', '喜欢在图书馆自习，互相答疑');
+
+-- 插入测试需求（6个）
+INSERT INTO study_demand (user_id, category, subject_tag, goal, schedule, location_pref, study_method, status) VALUES
+(1, '求职', 'Java', '寻找一起学习Java的伙伴，准备秋招，每天刷算法题互相讲解', '周一至周五晚上7-9点', '图书馆', '互相讲解', 'pending'),
+(2, '学习', '机器学习', '寻找机器学习方向的研友，一起复盘论文、讨论模型调优', '周末全天', '实验室', '小组讨论', 'pending'),
+(3, '竞赛', '数学', '寻找一起参加数学竞赛的伙伴，互相出题训练', '周六周日上午9-12点', '教学楼', '互相讲解', 'pending'),
+(4, '考研', '英语', '寻找考研英语搭子，每天背单词打卡，互相监督', '每天晚上8-10点', '线上', '互相督促', 'pending'),
+(5, '求职', '算法', '寻找一起刷LeetCode的伙伴，每天3题，互相讲解思路', '周一至周五晚上7-9点', '自习室', '刷题', 'pending'),
+(6, '学习', '数学', '寻找高数/线代学习搭子，互相答疑解惑', '周末下午2-5点', '图书馆', '互相讲解', 'pending');
+
+-- 插入模拟匹配记录（1对已匹配的搭子）
+INSERT INTO match_record (user_a_id, user_b_id, demand_id, match_score, status) VALUES
+(1, 2, 1, 78.50, 'active');
+
+-- 插入模拟聊天消息
+INSERT INTO chat_message (sender_id, receiver_id, content, message_type) VALUES
+(1, 2, '你好，我是jxh，看到你的学习需求，我们可以一起学习！', 'text'),
+(2, 1, '太好了！我也在找Java方向的搭子，一起加油！', 'text'),
+(1, 2, '周末有空去图书馆讨论一下项目吗？', 'text'),
+(2, 1, '好的，周六下午怎么样？', 'text');

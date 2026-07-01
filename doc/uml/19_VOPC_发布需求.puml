@@ -1,0 +1,64 @@
+@startuml VOPC类图_发布需求
+title UC04 发布学习需求 - VOPC参与类图
+
+skinparam classAttributeIconSize 0
+
+class "publish.jsp" <<boundary>> {
+  +显示需求表单()
+  +选择分类和标签()
+  +填写学习目标()
+  +设置时间地点()
+  +提交表单数据()
+}
+
+class "DemandServlet" <<control>> {
+  -demandDAO: DemandDAO
+  -userDAO: UserDAO
+  -gson: Gson
+  +publish(req, resp): String
+  +list(req, resp): String
+  +detail(req, resp): String
+  +edit(req, resp): String
+  +delete(req, resp): String
+  +myDemands(req, resp): String
+}
+
+class "DemandDAO" <<dao>> {
+  +insert(demand: StudyDemand): int
+  +findById(demandId): StudyDemand
+  +findAll(): List<StudyDemand>
+  +findByUserId(userId): List<StudyDemand>
+  +findLatestByUserId(userId): StudyDemand
+  +update(demand): boolean
+  +delete(demandId): boolean
+  +updateStatus(id, status): boolean
+}
+
+class "StudyDemand" <<entity>> {
+  -demandId: int
+  -userId: int
+  -category: String
+  -subjectTag: String
+  -goal: String
+  -schedule: String
+  -locationPref: String
+  -studyMethod: String
+  -status: String
+  -createTime: Timestamp
+  -user: User
+}
+
+class "User" <<entity>> {
+  -userId: int
+  -username: String
+  -name: String
+  -department: String
+  -subjectTags: String
+}
+
+"publish.jsp" --> "DemandServlet" : HTTP POST /demand?action=publish
+"DemandServlet" --> "DemandDAO" : insert() / update() / delete()
+"DemandDAO" --> "StudyDemand" : 创建/返回
+"DemandServlet" --> "User" : 从Session获取当前用户
+
+@enduml

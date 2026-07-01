@@ -1,0 +1,194 @@
+@startuml 设计类图_DAO与实体层
+title 系统设计类图 - DAO层与实体类
+
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam classFontSize 14
+skinparam classAttributeFontSize 12
+skinparam arrowFontSize 11
+skinparam defaultFontSize 13
+
+' ========================================
+'  数据访问层（DAO）
+' ========================================
+package "数据访问层 (DAO)" <<Rectangle>> {
+
+  class UserDAO {
+    +insert(user): int
+    +findByUsername(name): User
+    +findById(id): User
+    +findByIds(ids): Map
+    +findCandidates(excludeId): List<User>
+    +update(user): boolean
+    +updateReputation(uid, rep): boolean
+  }
+
+  class DemandDAO {
+    +insert(demand): int
+    +findById(id): StudyDemand
+    +findLatestByUserId(uid): StudyDemand
+    +findByCategory(cat): List
+    +findByUserId(uid): List
+    +update(demand): boolean
+    +delete(id): boolean
+  }
+
+  class MatchRequestDAO {
+    +insert(req): int
+    +findById(id): MatchRequest
+    +findSentByUserId(uid): List
+    +findReceivedByUserId(uid): List
+    +updateStatus(id, status): boolean
+  }
+
+  class MatchRecordDAO {
+    +insert(record): int
+    +findActiveByUsers(uid1, uid2): MatchRecord
+    +findByUserId(uid): List
+  }
+
+  class ChatDAO {
+    +insert(msg): int
+    +findByUsers(uid1, uid2, limit): List
+    +findPartnerIds(uid): List
+    +markAsReadByPair(receiverId, senderId): int
+    +getUnreadCount(receiverId, senderId): int
+    +getLastMessage(uid1, uid2): ChatMessage
+  }
+
+  class RatingDAO {
+    +insert(rating): int
+    +findByRaterId(rid): List
+    +findByRatedId(rid): List
+    +getAverageRating(uid): double
+  }
+
+  class StudyGroupDAO {
+    +insert(group): int
+    +findById(id): StudyGroup
+    +findAll(): List
+    +findByUserId(uid): List
+    +delete(id): boolean
+    +join(gid, uid): boolean
+    +leave(gid, uid): boolean
+    +getMemberIds(gid): List
+  }
+}
+
+' ========================================
+'  实体类（Entity）
+' ========================================
+package "实体类 (Entity)" <<Rectangle>> {
+
+  class User {
+    -userId: int
+    -username: String
+    -password: String
+    -name: String
+    -gender: String
+    -department: String
+    -grade: String
+    -phone: String
+    -subjectTags: String
+    -studyPreference: String
+    -reputation: double
+    -isAdmin: boolean
+    -createTime: Timestamp
+  }
+
+  class StudyDemand {
+    -demandId: int
+    -userId: int
+    -category: String
+    -subjectTag: String
+    -goal: String
+    -schedule: String
+    -locationPref: String
+    -studyMethod: String
+    -status: String
+    -createTime: Timestamp
+  }
+
+  class MatchRequest {
+    -requestId: int
+    -senderId: int
+    -receiverId: int
+    -demandId: int
+    -message: String
+    -status: String
+    -createTime: Timestamp
+  }
+
+  class MatchRecord {
+    -matchId: int
+    -userAId: int
+    -userBId: int
+    -demandId: int
+    -matchScore: double
+    -matchTime: Timestamp
+    -status: String
+  }
+
+  class ChatMessage {
+    -messageId: int
+    -senderId: int
+    -receiverId: int
+    -content: String
+    -sendTime: Timestamp
+    -isRead: boolean
+    -messageType: String
+  }
+
+  class Rating {
+    -ratingId: int
+    -raterId: int
+    -ratedId: int
+    -matchId: int
+    -score: int
+    -content: String
+    -createTime: Timestamp
+  }
+
+  class StudyGroup {
+    -groupId: int
+    -name: String
+    -creatorId: int
+    -description: String
+    -maxMembers: int
+    -createTime: Timestamp
+  }
+
+  class GroupMember {
+    -memberId: int
+    -groupId: int
+    -userId: int
+    -role: String
+    -joinTime: Timestamp
+  }
+}
+
+' ========================================
+'  DAO → 实体类
+' ========================================
+UserDAO ..> User : 操作
+DemandDAO ..> StudyDemand : 操作
+MatchRequestDAO ..> MatchRequest : 操作
+MatchRecordDAO ..> MatchRecord : 操作
+ChatDAO ..> ChatMessage : 操作
+RatingDAO ..> Rating : 操作
+StudyGroupDAO ..> StudyGroup : 操作
+StudyGroupDAO ..> GroupMember : 操作
+
+' ========================================
+'  实体类间关系
+' ========================================
+User "1" --> "*" StudyDemand : 发布
+User "1" --> "*" MatchRequest : 发送/接收
+User "1" --> "*" ChatMessage : 发送/接收
+User "1" --> "*" Rating : 评价/被评价
+User "1" --> "*" GroupMember : 属于
+StudyDemand "1" --> "*" MatchRequest : 关联
+MatchRequest "1" --> "0..1" MatchRecord : 生成
+StudyGroup "1" --> "*" GroupMember : 包含
+
+@enduml

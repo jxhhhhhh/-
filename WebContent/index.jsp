@@ -779,7 +779,7 @@
     <% if (isLoggedIn) { %>
       <li><a href="demands.jsp" class="nav-cta">需求广场</a></li>
       <li><a href="profile.jsp" class="nav-cta">个人中心</a></li>
-      <li><a href="user?action=logout" class="nav-cta">退出</a></li>
+      <li><a href="user?action=logout" class="nav-cta" onclick="doLogout(event)">退出</a></li>
     <% } else { %>
       <li><a href="#" onclick="openModal('loginModal')" class="nav-cta">登录 / 注册</a></li>
     <% } %>
@@ -798,7 +798,7 @@
         <a href="publish.jsp" class="btn-outline">发布需求</a>
       <% } else { %>
         <button class="btn-primary" onclick="openModal('registerModal')">立即加入 →</button>
-        <button class="btn-outline" onclick="openModal('demandModal')">发布需求</button>
+        <button class="btn-outline" onclick="openModal('loginModal')">发布需求</button>
       <% } %>
     </div>
   </div>
@@ -834,20 +834,20 @@
 <!-- STATS -->
 <section class="stats">
   <div class="stat-item">
-    <div class="stat-num">3,800+</div>
+    <div class="stat-num" id="statUsers">—</div>
     <div class="stat-label">注册学生</div>
   </div>
   <div class="stat-item">
-    <div class="stat-num">1,240</div>
-    <div class="stat-label">本周匹配成功</div>
+    <div class="stat-num" id="statDemands">—</div>
+    <div class="stat-label">活跃需求</div>
   </div>
   <div class="stat-item">
-    <div class="stat-num">4.8★</div>
-    <div class="stat-label">平均满意度</div>
+    <div class="stat-num" id="statMatch">—</div>
+    <div class="stat-label">匹配成功</div>
   </div>
   <div class="stat-item">
-    <div class="stat-num">26+</div>
-    <div class="stat-label">覆盖学科方向</div>
+    <div class="stat-num" id="statGroups">—</div>
+    <div class="stat-label">学习小组</div>
   </div>
 </section>
 
@@ -912,7 +912,7 @@
     <div class="feature-card">
       <span class="feature-icon">👥</span>
       <div class="feature-title">学习小组</div>
-      <p class="feature-desc">不止一对一！创建学习小组，邀请多位成员加入，支持群聊与协作。</p>
+      <p class="feature-desc">创建或加入学习小组，组队刷题、讨论项目、一起备考，学习路上不孤单。</p>
     </div>
     <div class="feature-card">
       <span class="feature-icon">⭐</span>
@@ -920,111 +920,22 @@
       <p class="feature-desc">学习结束后双向评分与文字点评，真实反映搭子质量，帮助你做出更好的选择。</p>
     </div>
     <div class="feature-card">
-      <span class="feature-icon">🔔</span>
-      <div class="feature-title">消息通知</div>
-      <p class="feature-desc">匹配请求、新消息、评价提醒实时推送，确保你不错过任何重要动态。</p>
+      <span class="feature-icon">🎯</span>
+      <div class="feature-title">信誉积分系统</div>
+      <p class="feature-desc">每次合作后的评分自动累计为信誉度，高信誉用户在匹配算法中获得更高权重。</p>
     </div>
   </div>
 </section>
 
-<!-- DEMAND LIST -->
+<!-- DEMAND LIST (动态加载) -->
 <section class="demands-section" id="demands">
   <div class="section-header">
     <span class="section-num">03</span>
     <h2 class="section-title">最新学习需求</h2>
     <p class="section-subtitle">正在等待搭子的同学</p>
   </div>
-  <div class="demands-grid">
-    <div class="demand-card" onclick="window.location.href='demands.jsp'">
-      <div class="demand-header">
-        <div class="d-avatar" style="background:#c84b2a">张</div>
-        <div class="d-info">
-          <strong>张明辉</strong>
-          <span>软件工程 · 大三</span>
-        </div>
-      </div>
-      <span class="d-subject">算法与数据结构</span>
-      <p class="d-goal">备战秋招，想刷 LeetCode 中等难度以上题目，希望每天下午 2-5 点在图书馆四楼一起刷题互相讲解。</p>
-      <div class="d-meta">
-        <span>📍 图书馆四楼</span>
-        <span>🕑 14:00–17:00</span>
-      </div>
-    </div>
-    <div class="demand-card" onclick="window.location.href='demands.jsp'">
-      <div class="demand-header">
-        <div class="d-avatar" style="background:#2a7a5c">陈</div>
-        <div class="d-info">
-          <strong>陈雨欣</strong>
-          <span>英语学院 · 大二</span>
-        </div>
-      </div>
-      <span class="d-subject">英语六级</span>
-      <p class="d-goal">六级作文和听力薄弱，想找一个理工科背景但英语基础扎实的搭子，周末早上一起练习，互相批改作文。</p>
-      <div class="d-meta">
-        <span>📍 东区自习室</span>
-        <span>🕐 09:00–12:00</span>
-      </div>
-    </div>
-    <div class="demand-card" onclick="window.location.href='demands.jsp'">
-      <div class="demand-header">
-        <div class="d-avatar" style="background:#d4a94a">王</div>
-        <div class="d-info">
-          <strong>王子轩</strong>
-          <span>数学学院 · 大四</span>
-        </div>
-      </div>
-      <span class="d-subject">考研数学</span>
-      <p class="d-goal">考研数学一冲刺阶段，需要自律性强的搭子，计划每天晚上 19-22 点在研讨室一起做真题，互相监督打卡。</p>
-      <div class="d-meta">
-        <span>📍 北区研讨室</span>
-        <span>🌙 19:00–22:00</span>
-      </div>
-    </div>
-    <div class="demand-card" onclick="window.location.href='demands.jsp'">
-      <div class="demand-header">
-        <div class="d-avatar" style="background:#7a5c9c">林</div>
-        <div class="d-info">
-          <strong>林思佳</strong>
-          <span>计算机学院 · 大一</span>
-        </div>
-      </div>
-      <span class="d-subject">Python 编程</span>
-      <p class="d-goal">零基础想学 Python，完成课程作业的同时希望能系统入门，找一个有经验的学长学姐带一带，线上线下均可。</p>
-      <div class="d-meta">
-        <span>📍 灵活</span>
-        <span>🕔 工作日下午</span>
-      </div>
-    </div>
-    <div class="demand-card" onclick="window.location.href='demands.jsp'">
-      <div class="demand-header">
-        <div class="d-avatar" style="background:#3a6fa8">刘</div>
-        <div class="d-info">
-          <strong>刘浩宇</strong>
-          <span>经济学院 · 大三</span>
-        </div>
-      </div>
-      <span class="d-subject">统计学 / R语言</span>
-      <p class="d-goal">毕业论文需要用 R 语言做回归分析，数理基础一般，希望有统计背景的同学一起研究，可以互换经济学知识。</p>
-      <div class="d-meta">
-        <span>📍 经管楼</span>
-        <span>🕑 周三/周五下午</span>
-      </div>
-    </div>
-    <div class="demand-card" onclick="window.location.href='demands.jsp'">
-      <div class="demand-header">
-        <div class="d-avatar" style="background:#c84b6a">赵</div>
-        <div class="d-info">
-          <strong>赵倩雯</strong>
-          <span>物理学院 · 大二</span>
-        </div>
-      </div>
-      <span class="d-subject">量子力学</span>
-      <p class="d-goal">量子力学期中考试临近，想组成 3-5 人小组每周讨论两次习题，最好有人能用直觉讲物理图像，不要只推公式。</p>
-      <div class="d-meta">
-        <span>📍 理学楼讨论室</span>
-        <span>📅 周二/周四</span>
-      </div>
-    </div>
+  <div class="demands-grid" id="homeDemandsGrid">
+    <div class="demand-card" style="text-align:center;color:var(--muted);padding:48px;cursor:default;" onclick="">⏳ 加载中…</div>
   </div>
 </section>
 
@@ -1135,8 +1046,8 @@
     <h4>功能</h4>
     <ul>
       <li><a href="publish.jsp">发布需求</a></li>
-      <li><a href="#match">智能匹配</a></li>
-      <li><a href="#features">学习小组</a></li>
+      <li><a href="match.jsp">智能匹配</a></li>
+      <li><a href="group.jsp">学习小组</a></li>
       <li><a href="chat.jsp">即时聊天</a></li>
     </ul>
   </div>
@@ -1153,9 +1064,7 @@
     <h4>帮助</h4>
     <ul>
       <li><a href="#how">使用指南</a></li>
-      <li><a href="#">隐私政策</a></li>
-      <li><a href="#">用户协议</a></li>
-      <li><a href="#">联系我们</a></li>
+      <li><a href="profile.jsp">个人中心</a></li>
     </ul>
   </div>
 </footer>
@@ -1171,24 +1080,21 @@
       <h3>登录账号</h3>
       <button class="modal-close" onclick="closeModal('loginModal')">✕</button>
     </div>
-    <form action="user" method="post">
-      <input type="hidden" name="action" value="login">
-      <div class="modal-body">
-        <div class="form-group">
-          <label>学号</label>
-          <input type="text" name="username" placeholder="请输入你的学号" required>
-        </div>
-        <div class="form-group">
-          <label>密码</label>
-          <input type="password" name="password" placeholder="请输入密码" required>
-        </div>
-        <div class="error-msg" id="loginError"></div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>学号</label>
+        <input type="text" id="loginUsername" placeholder="请输入你的学号">
       </div>
-      <div class="modal-footer">
-        <button type="button" class="btn-outline" onclick="closeModal('loginModal');openModal('registerModal')">没有账号？注册</button>
-        <button type="submit" class="btn-primary">登录</button>
+      <div class="form-group">
+        <label>密码</label>
+        <input type="password" id="loginPassword" placeholder="请输入密码">
       </div>
-    </form>
+      <div class="error-msg" id="loginError"></div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn-outline" onclick="closeModal('loginModal');openModal('registerModal')">没有账号？注册</button>
+      <button type="button" class="btn-primary" id="loginSubmitBtn" onclick="doLogin()">登录</button>
+    </div>
   </div>
 </div>
 
@@ -1199,103 +1105,91 @@
       <h3>创建账号</h3>
       <button class="modal-close" onclick="closeModal('registerModal')">✕</button>
     </div>
-    <form action="user" method="post">
-      <input type="hidden" name="action" value="register">
-      <div class="modal-body">
-        <div class="form-row">
-          <div class="form-group">
-            <label>学号</label>
-            <input type="text" name="username" placeholder="2021001001" required>
-          </div>
-          <div class="form-group">
-            <label>姓名</label>
-            <input type="text" name="name" placeholder="真实姓名" required>
-          </div>
-        </div>
-        <div class="form-row">
-          <div class="form-group">
-            <label>院系</label>
-            <select name="department" required>
-              <option value="">请选择院系</option>
-              <option value="计算机学院">计算机学院</option>
-              <option value="软件工程学院">软件工程学院</option>
-              <option value="数学学院">数学学院</option>
-              <option value="英语学院">英语学院</option>
-              <option value="物理学院">物理学院</option>
-              <option value="经济学院">经济学院</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label>年级</label>
-            <select name="grade" required>
-              <option value="">请选择年级</option>
-              <option value="大一">大一</option>
-              <option value="大二">大二</option>
-              <option value="大三">大三</option>
-              <option value="大四">大四</option>
-            </select>
-          </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group">
+          <label>学号</label>
+          <input type="text" id="regUsername" placeholder="2021001001" required>
         </div>
         <div class="form-group">
-          <label>感兴趣的学科</label>
-          <div class="tag-grid">
-            <input type="checkbox" id="t1" name="interests" value="算法" class="tag-check"><label for="t1" class="tag-label">算法</label>
-            <input type="checkbox" id="t2" name="interests" value="数学" class="tag-check"><label for="t2" class="tag-label">数学</label>
-            <input type="checkbox" id="t3" name="interests" value="英语" class="tag-check"><label for="t3" class="tag-label">英语</label>
-            <input type="checkbox" id="t4" name="interests" value="Python" class="tag-check"><label for="t4" class="tag-label">Python</label>
-            <input type="checkbox" id="t5" name="interests" value="考研" class="tag-check"><label for="t5" class="tag-label">考研</label>
-            <input type="checkbox" id="t6" name="interests" value="物理" class="tag-check"><label for="t6" class="tag-label">物理</label>
-            <input type="checkbox" id="t7" name="interests" value="统计" class="tag-check"><label for="t7" class="tag-label">统计</label>
-            <input type="checkbox" id="t8" name="interests" value="机器学习" class="tag-check"><label for="t8" class="tag-label">机器学习</label>
-          </div>
+          <label>姓名</label>
+          <input type="text" id="regName" placeholder="真实姓名" required>
         </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>院系</label>
+          <select id="regDept">
+            <option value="">请选择院系</option>
+            <option>计算机学院</option><option>软件工程学院</option>
+            <option>数学学院</option><option>英语学院</option>
+            <option>物理学院</option><option>经济学院</option>
+            <option>信息安全学院</option><option>人工智能学院</option>
+            <option>其他</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>年级</label>
+          <select id="regGrade">
+            <option value="">请选择年级</option>
+            <option>大一</option><option>大二</option>
+            <option>大三</option><option>大四</option>
+            <option>研一</option><option>研二</option><option>研三</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>感兴趣的学科</label>
+        <div class="tag-grid">
+          <input type="checkbox" id="t1" value="Java" class="tag-check"><label for="t1" class="tag-label">Java</label>
+          <input type="checkbox" id="t2" value="Python" class="tag-check"><label for="t2" class="tag-label">Python</label>
+          <input type="checkbox" id="t3" value="算法" class="tag-check"><label for="t3" class="tag-label">算法</label>
+          <input type="checkbox" id="t4" value="数据结构" class="tag-check"><label for="t4" class="tag-label">数据结构</label>
+          <input type="checkbox" id="t5" value="机器学习" class="tag-check"><label for="t5" class="tag-label">机器学习</label>
+          <input type="checkbox" id="t6" value="数学" class="tag-check"><label for="t6" class="tag-label">数学</label>
+          <input type="checkbox" id="t7" value="英语" class="tag-check"><label for="t7" class="tag-label">英语</label>
+          <input type="checkbox" id="t8" value="物理" class="tag-check"><label for="t8" class="tag-label">物理</label>
+          <input type="checkbox" id="t9" value="竞赛" class="tag-check"><label for="t9" class="tag-label">竞赛</label>
+          <input type="checkbox" id="t10" value="考研" class="tag-check"><label for="t10" class="tag-label">考研</label>
+        </div>
+      </div>
+      <div class="form-row">
         <div class="form-group">
           <label>密码</label>
-          <input type="password" name="password" placeholder="至少 6 位" required>
+          <input type="password" id="regPassword" placeholder="至少 6 位" required>
         </div>
-        <div class="error-msg" id="registerError"></div>
+        <div class="form-group">
+          <label>确认密码</label>
+          <input type="password" id="regConfirmPwd" placeholder="再输一次" required>
+        </div>
       </div>
-      <div class="modal-footer">
-        <button type="button" class="btn-outline" onclick="closeModal('registerModal');openModal('loginModal')">已有账号</button>
-        <button type="submit" class="btn-primary">注册 →</button>
-      </div>
-    </form>
+      <div class="error-msg" id="registerError"></div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn-outline" onclick="closeModal('registerModal');openModal('loginModal')">已有账号</button>
+      <button type="button" class="btn-primary" id="regSubmitBtn" onclick="doRegister()">注册 →</button>
+    </div>
   </div>
 </div>
 
-<!-- DEMAND MODAL -->
-<div class="modal-overlay" id="demandModal">
-  <div class="modal">
-    <div class="modal-header">
-      <h3>发布学习需求</h3>
-      <button class="modal-close" onclick="closeModal('demandModal')">✕</button>
-    </div>
-    <div class="modal-body">
-      <p style="color:var(--accent);font-size:0.9rem;margin-bottom:16px;">请先登录后再发布需求</p>
-      <div class="form-group">
-        <label>学科方向</label>
-        <select disabled>
-          <option>请选择学科</option>
-          <option>算法与数据结构</option>
-          <option>高等数学</option>
-          <option>英语（四六级）</option>
-          <option>Python 编程</option>
-          <option>考研数学</option>
-          <option>机器学习</option>
-          <option>统计学</option>
-          <option>量子力学</option>
-          <option>其他</option>
-        </select>
-      </div>
-    </div>
-    <div class="modal-footer">
-      <button class="btn-outline" onclick="closeModal('demandModal')">取消</button>
-      <button class="btn-primary" onclick="closeModal('demandModal');openModal('loginModal')">去登录</button>
-    </div>
+<div id="logoutModal" style="display:none;position:fixed;inset:0;background:rgba(26,16,8,.55);z-index:2000;align-items:center;justify-content:center;">
+  <div style="background:var(--paper);border:2px solid var(--ink);box-shadow:8px 8px 0 var(--ink);padding:40px 48px;text-align:center;min-width:280px;">
+    <div style="font-family:'Space Mono',monospace;font-size:.72rem;letter-spacing:.12em;color:var(--muted);margin-bottom:10px;">GOODBYE</div>
+    <div style="font-size:1.15rem;font-weight:700;margin-bottom:6px;">已退出登录</div>
+    <div style="font-size:.85rem;color:var(--muted);">正在返回首页…</div>
   </div>
 </div>
 
 <script>
+  function doLogout(e) {
+    e.preventDefault();
+    fetch('user', {method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'}, body:'action=logout'})
+      .finally(function() {
+        var m = document.getElementById('logoutModal');
+        m.style.display = 'flex';
+        setTimeout(function() { window.location.reload(); }, 1500);
+      });
+  }
   function openModal(id) {
     document.getElementById(id).classList.add('active');
     document.body.style.overflow = 'hidden';
@@ -1303,18 +1197,139 @@
   function closeModal(id) {
     document.getElementById(id).classList.remove('active');
     document.body.style.overflow = '';
-    document.getElementById(id + 'Error')?.classList.remove('show');
+    var err = document.getElementById(id + 'Error');
+    if (err) { err.textContent = ''; err.style.display = 'none'; }
   }
-  document.querySelectorAll('.modal-overlay').forEach(overlay => {
-    overlay.addEventListener('click', e => {
+  document.querySelectorAll('.modal-overlay').forEach(function(overlay) {
+    overlay.addEventListener('click', function(e) {
       if (e.target === overlay) closeModal(overlay.id);
     });
   });
-  <% if (request.getAttribute("error") != null) { %>
-    openModal('loginModal');
-    document.getElementById('loginError').textContent = '<%= request.getAttribute("error") %>';
-    document.getElementById('loginError').classList.add('show');
-  <% } %>
+
+  function showErr(id, msg) {
+    var el = document.getElementById(id);
+    el.textContent = msg; el.style.display = 'block';
+  }
+
+  function doLogin() {
+    var u = document.getElementById('loginUsername').value.trim();
+    var p = document.getElementById('loginPassword').value;
+    if (!u || !p) { showErr('loginError', '请填写学号和密码'); return; }
+    var btn = document.getElementById('loginSubmitBtn');
+    btn.textContent = '登录中…'; btn.disabled = true;
+    fetch('user', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: 'action=login&username=' + encodeURIComponent(u) + '&password=' + encodeURIComponent(p)
+    })
+    .then(function(r) { return r.json(); })
+    .then(function(d) {
+      if (d.code === 200) {
+        window.location.href = 'index.jsp';
+      } else {
+        showErr('loginError', d.message || '用户名或密码错误');
+        btn.textContent = '登录'; btn.disabled = false;
+      }
+    })
+    .catch(function() {
+      showErr('loginError', '网络请求失败');
+      btn.textContent = '登录'; btn.disabled = false;
+    });
+  }
+
+  function doRegister() {
+    var u = document.getElementById('regUsername').value.trim();
+    var n = document.getElementById('regName').value.trim();
+    var p = document.getElementById('regPassword').value;
+    var c = document.getElementById('regConfirmPwd').value;
+    if (!u || !n || !p) { showErr('registerError', '请填写学号、姓名和密码'); return; }
+    if (p.length < 6) { showErr('registerError', '密码至少 6 位'); return; }
+    if (p !== c) { showErr('registerError', '两次密码不一致'); return; }
+    var tags = Array.from(document.querySelectorAll('.tag-check:checked')).map(function(e) { return e.value; }).join(',');
+    var btn = document.getElementById('regSubmitBtn');
+    btn.textContent = '注册中…'; btn.disabled = true;
+    fetch('user', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({
+        action: 'register', username: u, name: n, password: p,
+        department: document.getElementById('regDept').value,
+        grade: document.getElementById('regGrade').value,
+        subjectTags: tags
+      }).toString()
+    })
+    .then(function(r) { return r.json(); })
+    .then(function(d) {
+      if (d.code === 200) {
+        closeModal('registerModal');
+        openModal('loginModal');
+        document.getElementById('loginUsername').value = u;
+      } else {
+        showErr('registerError', d.message || '注册失败');
+        btn.textContent = '注册 →'; btn.disabled = false;
+      }
+    })
+    .catch(function() {
+      showErr('registerError', '网络请求失败');
+      btn.textContent = '注册 →'; btn.disabled = false;
+    });
+  }
+
+  // Enter 触发登录
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') {
+      if (document.getElementById('loginModal').classList.contains('active')) doLogin();
+      if (document.getElementById('registerModal').classList.contains('active')) doRegister();
+    }
+  });
+
+  // 动态加载首页统计数据 + 需求列表
+  (function(){
+    var colors=['#c84b2a','#2a7a5c','#d4a94a','#5c4a8a','#2a5c7a','#7a2a5c','#4a7a2a','#7a5c2a'];
+    function colorFor(n){return colors[(n||'?').charCodeAt(0)%colors.length];}
+    function esc(s){if(!s)return'';var d=document.createElement('div');d.appendChild(document.createTextNode(s));return d.innerHTML;}
+
+    // 加载需求列表
+    fetch('demand',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'action=list'})
+    .then(function(r){return r.json();})
+    .then(function(d){
+      if(d.code===200&&d.data){
+        document.getElementById('statDemands').textContent=d.data.length;
+        var list=d.data.slice(0,6);
+        var g=document.getElementById('homeDemandsGrid');
+        if(!list.length){g.innerHTML='<div class="demand-card" style="text-align:center;color:var(--muted);padding:48px;cursor:default;">暂无需求，<a href="publish.jsp" style="color:var(--accent);font-weight:700;">发布一个</a>吧</div>';return;}
+        var html='';
+        list.forEach(function(d){
+          var uname=d.user?d.user.name:'同学';
+          var udept=d.user?(d.user.department||''):'';
+          var ugrade=d.user?(d.user.grade||''):'';
+          var col=colorFor(uname);
+          html+='<div class="demand-card" onclick="window.location.href=\'demands.jsp\'">';
+          html+='<div class="demand-header"><div class="d-avatar" style="background:'+col+'">'+esc(uname).charAt(0)+'</div>';
+          html+='<div class="d-info"><strong>'+esc(uname)+'</strong><span>'+esc(udept)+(ugrade?' · '+esc(ugrade):'')+'</span></div></div>';
+          html+='<span class="d-subject">'+esc(d.subjectTag||'')+'</span>';
+          html+='<p class="d-goal">'+esc(d.goal||'')+'</p>';
+          html+='<div class="d-meta">';
+          if(d.locationPref)html+='<span>📍 '+esc(d.locationPref)+'</span>';
+          if(d.schedule)html+='<span>🕑 '+esc(d.schedule)+'</span>';
+          html+='</div></div>';
+        });
+        g.innerHTML=html;
+      }
+    }).catch(function(){});
+
+    // 从小组列表获取小组数
+    fetch('group',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'action=list'})
+    .then(function(r){return r.json();})
+    .then(function(d){
+      if(d.code===200&&d.data){
+        document.getElementById('statGroups').textContent=d.data.length;
+      }
+    }).catch(function(){});
+    // 静态展示（无独立统计接口）
+    document.getElementById('statUsers').textContent='—';
+    document.getElementById('statMatch').textContent='—';
+  })();
 </script>
 </body>
 </html>

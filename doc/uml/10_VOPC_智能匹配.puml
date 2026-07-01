@@ -1,0 +1,112 @@
+@startuml VOPC类图_智能匹配
+title UC07 智能匹配推荐 - VOPC参与类图（六维加权算法）
+
+skinparam classAttributeIconSize 0
+
+class "match.jsp" <<boundary>> {
+  +显示匹配按钮()
+  +展示推荐列表()
+  +显示匹配度得分()
+  +展示六维分数明细()
+  +显示未读角标()
+}
+
+class "MatchServlet" <<control>> {
+  -matchingService: MatchingService
+  -matchRequestDAO: MatchRequestDAO
+  -matchRecordDAO: MatchRecordDAO
+  -demandDAO: DemandDAO
+  -userDAO: UserDAO
+  -gson: Gson
+  +recommend(req, resp): String
+  +sendRequest(req, resp): String
+  +accept(req, resp): String
+  +reject(req, resp): String
+  +myRequests(req, resp): String
+}
+
+class "MatchingService" <<service>> {
+  -userDAO: UserDAO
+  -demandDAO: DemandDAO
+  -matchRecordDAO: MatchRecordDAO
+  -LOCATION_GROUPS: List<Set<String>>
+  -SUBJECT_SYNONYMS: List<Set<String>>
+  +getRecommendations(user, limit): List<MatchResult>
+  -calculateMatchResult(...): MatchResult
+  -calculateSubjectScore(tag1, tag2): double
+  -calculateTimeScore(s1, s2): double
+  -calculateLocationScore(loc1, loc2): double
+  -calculateMethodScore(m1, m2): double
+  -calculateCategoryBonus(c1, c2): double
+  -expandSynonyms(tags): Set<String>
+  -parseDays(text): Set<Integer>
+}
+
+class "MatchResult" <<inner>> {
+  -user: User
+  -score: double
+  -subjectScore: double
+  -timeScore: double
+  -locationScore: double
+  -reputationScore: double
+  -methodScore: double
+  -categoryScore: double
+  +getUser(): User
+  +getScore(): double
+  +各维度getter/setter
+}
+
+class "MatchRequestDAO" <<dao>> {
+  +insert(request): int
+  +findById(id): MatchRequest
+  +findSentByUserId(uid): List
+  +findReceivedByUserId(uid): List
+  +updateStatus(id, status): boolean
+}
+
+class "MatchRecordDAO" <<dao>> {
+  +insert(record): int : 含match_score
+  +findActiveByUsers(a, b): MatchRecord
+  +findByUserId(uid): List
+}
+
+class "DemandDAO" <<dao>> {
+  +findLatestByUserId(userId): StudyDemand
+  +findByCategory(cat): List
+  +updateStatus(id, status): boolean
+}
+
+class "UserDAO" <<dao>> {
+  +findCandidates(excludeId): List<User>
+  +findById(userId): User
+  +findByIds(ids): Map
+}
+
+class "MatchRequest" <<entity>> {
+  -requestId: int
+  -senderId: int
+  -receiverId: int
+  -demandId: int
+  -message: String
+  -status: String
+}
+
+class "MatchRecord" <<entity>> {
+  -matchId: int
+  -userAId: int
+  -userBId: int
+  -demandId: int
+  -matchScore: double
+  -matchTime: Timestamp
+  -status: String
+}
+
+"match.jsp" --> "MatchServlet" : HTTP POST /match?action=recommend
+"MatchServlet" --> "MatchingService" : getRecommendations()
+"MatchingService" --> "DemandDAO" : findLatestByUserId()
+"MatchingService" --> "UserDAO" : findCandidates()
+"MatchingService" --> "MatchRecordDAO" : findByUserId() (排除已匹配)
+"MatchServlet" --> "MatchRequestDAO" : 发送/接受/拒绝请求
+"MatchServlet" --> "MatchRecordDAO" : 创建匹配记录(含分数)
+
+@enduml

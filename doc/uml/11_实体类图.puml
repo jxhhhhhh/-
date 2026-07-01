@@ -1,0 +1,114 @@
+@startuml 实体类图
+title 系统整体实体类图
+
+skinparam classAttributeIconSize 0
+skinparam class {
+  BackgroundColor LightBlue
+  BorderColor DarkBlue
+}
+
+class User {
+  -userId: int <<PK>>
+  -username: String <<UK>>
+  -password: String
+  -name: String
+  -gender: String
+  -department: String
+  -grade: String
+  -phone: String
+  -subjectTags: String
+  -studyPreference: String
+  -reputation: double = 5.0
+  -createTime: Date
+  -isAdmin: boolean
+}
+
+class StudyDemand {
+  -demandId: int <<PK>>
+  -userId: int <<FK>>
+  -category: String
+  -subjectTag: String
+  -goal: String
+  -schedule: String
+  -locationPref: String
+  -studyMethod: String
+  -status: String
+  -createTime: Date
+  -expireTime: Date
+}
+
+class MatchRequest {
+  -requestId: int <<PK>>
+  -senderId: int <<FK>>
+  -receiverId: int <<FK>>
+  -demandId: int <<FK>>
+  -message: String
+  -status: String
+  -createTime: Date
+}
+
+class MatchRecord {
+  -matchId: int <<PK>>
+  -userAId: int <<FK>>
+  -userBId: int <<FK>>
+  -demandId: int <<FK>>
+  -matchScore: double
+  -matchTime: Date
+  -endTime: Date
+  -status: String
+}
+
+class ChatMessage {
+  -messageId: int <<PK>>
+  -senderId: int <<FK>>
+  -receiverId: int <<FK>>
+  -content: String
+  -messageType: String = "text"
+  -sendTime: Date
+  -isRead: boolean = false
+}
+
+class Rating {
+  -ratingId: int <<PK>>
+  -raterId: int <<FK>>
+  -ratedId: int <<FK>>
+  -matchId: int <<FK>>
+  -score: int
+  -content: String
+  -createTime: Date
+}
+
+class StudyGroup {
+  -groupId: int <<PK>>
+  -name: String
+  -creatorId: int <<FK>>
+  -description: String
+  -maxMembers: int = 10
+  -createTime: Date
+}
+
+class GroupMember {
+  -memberId: int <<PK>>
+  -groupId: int <<FK>>
+  -userId: int <<FK>>
+  -role: String
+  -joinTime: Date
+}
+
+User "1" --o{ "0..*" StudyDemand : 发布
+User "1" --o{ "0..*" MatchRequest : 发送(sender)
+User "1" --o{ "0..*" MatchRequest : 接收(receiver)
+User "1" --o{ "0..*" MatchRecord : 参与(userA)
+User "1" --o{ "0..*" MatchRecord : 参与(userB)
+User "1" --o{ "0..*" ChatMessage : 发送
+User "1" --o{ "0..*" ChatMessage : 接收
+User "1" --o{ "0..*" Rating : 评价(rater)
+User "1" --o{ "0..*" Rating : 被评价(rated)
+User "1" --o{ "0..*" StudyGroup : 创建
+User "0..*" --o{ "0..*" StudyGroup : 加入 (通过GroupMember)
+StudyGroup "1" --o{ "0..*" GroupMember : 包含
+StudyDemand "1" --o{ "0..*" MatchRequest : 关联
+StudyDemand "1" --o{ "0..*" MatchRecord : 关联
+MatchRecord "1" --o{ "0..*" Rating : 产生
+
+@enduml

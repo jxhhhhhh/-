@@ -1,0 +1,117 @@
+@startuml 设计类图_控制与服务层
+title 系统设计类图 - 控制层与服务层
+
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam classFontSize 14
+skinparam classAttributeFontSize 12
+skinparam arrowFontSize 11
+skinparam defaultFontSize 13
+
+' ========================================
+'  控制层（Servlet）
+' ========================================
+package "控制层 (Controller)" <<Rectangle>> {
+
+  abstract class BaseServlet {
+    +{abstract} doGet(req, resp): void
+    +{abstract} doPost(req, resp): void
+    #route(req, resp): void
+  }
+
+  class UserServlet {
+    +register(req, resp): String
+    +login(req, resp): String
+    +logout(req, resp): String
+    +getCurrentUser(req, resp): String
+    +update(req, resp): String
+  }
+
+  class DemandServlet {
+    +publish(req, resp): String
+    +list(req, resp): String
+    +detail(req, resp): String
+    +myDemands(req, resp): String
+    +update(req, resp): String
+    +delete(req, resp): String
+  }
+
+  class MatchServlet {
+    +recommend(req, resp): String
+    +sendRequest(req, resp): String
+    +accept(req, resp): String
+    +reject(req, resp): String
+    +myRequests(req, resp): String
+  }
+
+  class ChatServlet {
+    +send(req, resp): String
+    +history(req, resp): String
+    +myPartners(req, resp): String
+  }
+
+  class RatingServlet {
+    +submit(req, resp): String
+    +myRatings(req, resp): String
+  }
+
+  class StudyGroupServlet {
+    +create(req, resp): String
+    +list(req, resp): String
+    +myGroups(req, resp): String
+    +join(req, resp): String
+    +leave(req, resp): String
+    +dismiss(req, resp): String
+  }
+}
+
+' ========================================
+'  服务层（Service）
+' ========================================
+package "服务层 (Service)" <<Rectangle>> {
+
+  class UserService {
+    +register(user): User
+    +login(username, password): User
+  }
+
+  class MatchingService {
+    +getRecommendations(user, limit): List<MatchResult>
+    -calculateSubjectScore(t1, t2): double
+    -calculateTimeScore(s1, s2): double
+    -calculateLocationScore(l1, l2): double
+    -calculateReputationScore(rep): double
+    -calculateMethodScore(m1, m2): double
+    -calculateCategoryBonus(c1, c2): double
+  }
+
+  class MatchResult <<inner>> {
+    -user: User
+    -score: double
+    -subjectScore: double
+    -timeScore: double
+    -locationScore: double
+    -reputationScore: double
+    -methodScore: double
+    -categoryScore: double
+  }
+}
+
+' ========================================
+'  继承关系
+' ========================================
+BaseServlet <|-- UserServlet
+BaseServlet <|-- DemandServlet
+BaseServlet <|-- MatchServlet
+BaseServlet <|-- ChatServlet
+BaseServlet <|-- RatingServlet
+BaseServlet <|-- StudyGroupServlet
+
+' ========================================
+'  Servlet → Service 依赖
+' ========================================
+UserServlet ..> UserService : <<use>>
+MatchServlet ..> MatchingService : <<use>>
+MatchingService +-- MatchResult
+
+@enduml

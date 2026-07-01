@@ -1,0 +1,27 @@
+@startuml 发布需求顺序图
+title UC04 发布学习需求 - 顺序图
+
+actor "学生用户" as User
+participant "publish.jsp\n(边界类)" as View
+participant "DemandServlet\n(控制类)" as Ctrl
+participant "DemandDAO\n(数据访问类)" as DAO
+database "MySQL\nstudybuddy" as DB
+
+User -> View : 填写需求表单并提交
+View -> Ctrl : POST /demand?action=publish\n(subjectTag, goal, schedule, ...)
+Ctrl -> Ctrl : 从Session获取currentUser
+Ctrl -> Ctrl : 验证必填字段完整性
+
+alt 必填项缺失
+  Ctrl --> View : JSON {code:400, message:"请填写完整信息"}
+  View --> User : 提示补充信息
+else 验证通过
+  Ctrl -> DAO : insert(studyDemand)
+  DAO -> DB : INSERT INTO study_demand\n(user_id, subject_tag, goal,\nschedule, location_pref, study_method, status)
+  DB --> DAO : 插入成功，返回demandId
+  DAO --> Ctrl : demandId
+  Ctrl --> View : JSON {code:200, message:"发布成功"}
+  View --> User : 提示发布成功，跳转需求广场
+end
+
+@enduml

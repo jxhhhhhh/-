@@ -90,7 +90,13 @@ public class DemandDAO {
     }
 
     public List<StudyDemand> findAll() {
-        String sql = "SELECT * FROM study_demand WHERE status = 'pending' ORDER BY create_time DESC";
+        return findByCategory(null);
+    }
+
+    public List<StudyDemand> findByCategory(String category) {
+        String sql = (category != null && !category.isEmpty())
+            ? "SELECT * FROM study_demand WHERE status = 'pending' AND category = ? ORDER BY create_time DESC"
+            : "SELECT * FROM study_demand WHERE status = 'pending' ORDER BY create_time DESC";
         Connection conn = null;
         PreparedStatement ps = null;
         ResultSet rs = null;
@@ -99,8 +105,33 @@ public class DemandDAO {
         try {
             conn = DBUtil.getConnection();
             ps = conn.prepareStatement(sql);
+            if (category != null && !category.isEmpty()) {
+                ps.setString(1, category);
+            }
             rs = ps.executeQuery();
+            while (rs.next()) {
+                demands.add(extractDemand(rs));
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        } finally {
+            DBUtil.close(conn, ps, rs);
+        }
+        return demands;
+    }
 
+    public List<StudyDemand> findByUserId(int userId) {
+        String sql = "SELECT * FROM study_demand WHERE user_id = ? ORDER BY create_time DESC";
+        Connection conn = null;
+        PreparedStatement ps = null;
+        ResultSet rs = null;
+        List<StudyDemand> demands = new ArrayList<>();
+
+        try {
+            conn = DBUtil.getConnection();
+            ps = conn.prepareStatement(sql);
+            ps.setInt(1, userId);
+            rs = ps.executeQuery();
             while (rs.next()) {
                 demands.add(extractDemand(rs));
             }
@@ -113,21 +144,41 @@ public class DemandDAO {
     }
 
     public boolean update(StudyDemand demand) {
-        String sql = "UPDATE study_demand SET subject_tag=?, goal=?, schedule=?, location_pref=?, study_method=?, status=? WHERE demand_id=?";
+        String sql = "UPDATE study_demand SET category=?, subject_tag=?, goal=?, schedule=?, location_pref=?, study_method=?, status=? WHERE demand_id=?";
         Connection conn = null;
         PreparedStatement ps = null;
 
         try {
             conn = DBUtil.getConnection();
             ps = conn.prepareStatement(sql);
-            ps.setString(1, demand.getSubjectTag());
-            ps.setString(2, demand.getGoal());
-            ps.setString(3, demand.getSchedule());
-            ps.setString(4, demand.getLocationPref());
-            ps.setString(5, demand.getStudyMethod());
-            ps.setString(6, demand.getStatus());
-            ps.setInt(7, demand.getDemandId());
+            ps.setString(1, demand.getCategory());
+            ps.setString(2, demand.getSubjectTag());
+            ps.setString(3, demand.getGoal());
+            ps.setString(4, demand.getSchedule());
+            ps.setString(5, demand.getLocationPref());
+            ps.setString(6, demand.getStudyMethod());
+            ps.setString(7, demand.getStatus());
+            ps.setInt(8, demand.getDemandId());
 
+            return ps.executeUpdate() > 0;
+        } catch (SQLException e) {
+            e.printStackTrace();
+        } finally {
+            DBUtil.close(conn, ps);
+        }
+        return false;
+    }
+
+    public boolean updateStatus(int demandId, String status) {
+        String sql = "UPDATE study_demand SET status=? WHERE demand_id=?";
+        Connection conn = null;
+        PreparedStatement ps = null;
+
+        try {
+            conn = DBUtil.getConnection();
+            ps = conn.prepareStatement(sql);
+            ps.setString(1, status);
+            ps.setInt(2, demandId);
             return ps.executeUpdate() > 0;
         } catch (SQLException e) {
             e.printStackTrace();
@@ -168,6 +219,7 @@ public class DemandDAO {
         demand.setStudyMethod(rs.getString("study_method"));
         demand.setStatus(rs.getString("status"));
         demand.setCreateTime(rs.getTimestamp("create_time"));
+        try { demand.setExpireTime(rs.getTimestamp("expire_time")); } catch (SQLException e) { /* 列可能不存在 */ }
         return demand;
     }
 }

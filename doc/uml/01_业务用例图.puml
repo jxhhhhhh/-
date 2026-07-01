@@ -1,0 +1,39 @@
+@startuml 业务用例图
+title 校园学习搭子匹配 - 业务用例图
+caption 描述的是没有信息系统时，现实世界中的业务流程
+
+left to right direction
+skinparam actorStyle awesome
+skinparam usecase {
+  BackgroundColor LightYellow
+  BorderColor DarkOrange
+}
+
+actor "学生" as Student
+actor "系统管理员" as Admin
+
+rectangle "校园学习搭子匹配业务" {
+  usecase "发布学习需求信息" as UC_Publish
+  usecase "寻找合适的学习搭子" as UC_Find
+  usecase "沟通匹配意向" as UC_Communicate
+  usecase "一起学习协作" as UC_Study
+  usecase "评价学习体验" as UC_Evaluate
+  usecase "组建学习小组" as UC_Group
+  usecase "管理用户与内容" as UC_Manage
+}
+
+Student --> UC_Publish
+Student --> UC_Find
+Student --> UC_Communicate
+Student --> UC_Study
+Student --> UC_Evaluate
+Student --> UC_Group
+
+Admin --> UC_Manage
+
+UC_Communicate ..> UC_Find : <<include>>
+UC_Study ..> UC_Communicate : <<include>>
+UC_Evaluate ..> UC_Study : <<extend>>
+UC_Group ..> UC_Study : <<extend>>
+
+@enduml

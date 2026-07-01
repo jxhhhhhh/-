@@ -1,0 +1,70 @@
+@startuml 系统用例图
+title 校园学习搭子匹配系统 - 系统用例图
+
+skinparam actorStyle awesome
+skinparam packageStyle rectangle
+skinparam usecaseFontSize 12
+skinparam packageFontSize 13
+skinparam defaultFontSize 12
+
+actor "学生用户" as User
+actor "匹配算法\n(系统)" as System
+
+rectangle "校园学习搭子匹配系统" {
+
+  rectangle "用户管理" {
+    usecase "UC01 用户注册" as UC01
+    usecase "UC02 用户登录" as UC02
+    usecase "UC03 查看/编辑个人资料" as UC03
+  }
+
+  rectangle "需求管理" {
+    usecase "UC04 发布学习需求" as UC04
+    usecase "UC05 浏览/搜索学习需求" as UC05
+    usecase "UC06 编辑/删除学习需求" as UC06
+  }
+
+  rectangle "匹配功能" {
+    usecase "UC07 获取智能匹配推荐" as UC07
+    usecase "UC08 发送匹配请求" as UC08
+    usecase "UC09 接受/拒绝匹配请求" as UC09
+  }
+
+  rectangle "社交功能" {
+    usecase "UC10 即时聊天" as UC10
+    usecase "UC11 评价学习搭子" as UC11
+  }
+
+  rectangle "学习小组" {
+    usecase "UC12 创建学习小组" as UC12
+    usecase "UC13 浏览/加入小组" as UC13
+    usecase "UC14 管理小组(退出/解散)" as UC14
+  }
+
+}
+
+' === 学生用户 → 用例 ===
+User --> UC01
+User --> UC02
+User --> UC03
+User --> UC04
+User --> UC05
+User --> UC06
+User --> UC07
+User --> UC08
+User --> UC09
+User --> UC10
+User --> UC11
+User --> UC12
+User --> UC13
+User --> UC14
+
+' === 系统 → 用例 ===
+System --> UC07 : 执行匹配算法
+
+' === 用例间关系 ===
+UC04 ..> UC02 : <<include>>
+UC12 ..> UC02 : <<include>>
+UC07 ..> UC05 : <<extend>>
+
+@enduml

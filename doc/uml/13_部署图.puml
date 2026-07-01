@@ -1,0 +1,51 @@
+@startuml 系统部署图
+title 校园学习搭子匹配系统 - 部署图
+
+skinparam nodeStyle rectangle
+
+node "客户端\n(Client)" {
+  component "Web浏览器\n(Chrome / Edge)" as Browser
+}
+
+node "应用服务器\n(Windows / Linux)" {
+  component "Apache Tomcat 9.0" as Tomcat {
+    component "studybuddy.war" as WAR {
+      component "JSP Pages\n(表现层)" as JSP
+      component "Servlet Controllers\n(控制层)" as Servlet
+      component "Service Classes\n(业务层)" as Service
+      component "DAO Classes\n(HikariCP连接池)" as DAO
+    }
+  }
+  component "JDK 17 LTS" as JDK
+}
+
+node "数据库服务器\n(可与应用服务器同机)" {
+  database "MySQL 8.0" as MySQL {
+    component "studybuddy\n数据库" as DB
+  }
+}
+
+Browser -down-> Tomcat : HTTP/HTTPS\n:8080
+Tomcat -down-> MySQL : JDBC (HikariCP)\n:3306
+WAR ..> JDK : 运行于
+
+note right of Browser
+  访问地址：
+  http://localhost:8080/studybuddy/
+end note
+
+note right of MySQL
+  数据库：studybuddy (utf8mb4)
+  用户：root
+  端口：3306
+  引擎：InnoDB
+end note
+
+note bottom of DAO
+  HikariCP 5.1.0 连接池
+  最大连接数：10
+  最小空闲：2
+  连接超时：30s
+end note
+
+@enduml

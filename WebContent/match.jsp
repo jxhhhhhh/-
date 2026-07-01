@@ -1,194 +1,214 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<%@ page import="com.campus.studybuddy.model.User" %>
+<%! String h(String s){if(s==null)return"";return s.replace("&","&amp;").replace("<","&lt;").replace(">","&gt;").replace("\"","&quot;").replace("'","&#39;");} %>
 <%
-    if (session.getAttribute("user") == null) {
-        response.sendRedirect("login.jsp");
-        return;
-    }
+    User me = (User) session.getAttribute("user");
+    if (me == null) { response.sendRedirect("login.jsp"); return; }
 %>
 <!DOCTYPE html>
-<html>
+<html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <title>智能匹配 - 校园学习搭子匹配系统</title>
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: 'Microsoft YaHei', Arial, sans-serif; background: #f5f5f5; }
-        .header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; }
-        .header h1 { font-size: 20px; }
-        .user-info span { margin-right: 15px; }
-        .header a { color: white; text-decoration: none; }
-        .nav { background: white; padding: 15px 30px; display: flex; gap: 20px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
-        .nav-item { padding: 10px 20px; background: #f0f0f0; border-radius: 5px; cursor: pointer; transition: all 0.3s; text-align: center; }
-        .nav-item:hover { background: #667eea; color: white; }
-        .nav-item .icon { font-size: 24px; margin-bottom: 5px; }
-        .nav-item .text { font-size: 14px; }
-        .main-content { padding: 30px; max-width: 1200px; margin: 0 auto; }
-        .page-title { background: white; padding: 20px; border-radius: 10px; margin-bottom: 20px; text-align: center; }
-        .page-title h2 { color: #333; margin-bottom: 10px; }
-        .page-title p { color: #666; }
-        .algorithm-info { background: white; padding: 20px; border-radius: 10px; margin-bottom: 20px; }
-        .algorithm-info h3 { color: #333; margin-bottom: 15px; }
-        .algorithm-info .item { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #eee; }
-        .algorithm-info .item:last-child { border-bottom: none; }
-        .match-list { background: white; padding: 30px; border-radius: 10px; }
-        .match-list h3 { margin-bottom: 20px; }
-        .match-item { display: flex; align-items: center; padding: 20px; border: 1px solid #eee; border-radius: 8px; margin-bottom: 15px; transition: all 0.3s; }
-        .match-item:hover { border-color: #667eea; box-shadow: 0 2px 10px rgba(102,126,234,0.2); }
-        .match-item .avatar { width: 60px; height: 60px; background: #667eea; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 24px; margin-right: 20px; }
-        .match-item .info { flex: 1; }
-        .match-item .name { font-size: 18px; font-weight: bold; color: #333; margin-bottom: 5px; }
-        .match-item .detail { color: #666; font-size: 14px; margin-bottom: 5px; }
-        .match-item .score { background: #667eea; color: white; padding: 5px 15px; border-radius: 20px; font-size: 14px; }
-        .match-item .btn { padding: 8px 20px; background: #667eea; color: white; border: none; border-radius: 5px; cursor: pointer; margin-left: 15px; }
-        .match-item .btn:hover { background: #5568d3; }
-        .empty-state { text-align: center; padding: 50px; color: #666; }
-        .loading { text-align: center; padding: 50px; color: #667eea; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>智能匹配 · StudyBuddy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{--ink:#1a1008;--paper:#f5f0e8;--warm:#e8dcc8;--accent:#c84b2a;--accent2:#2a7a5c;--gold:#d4a94a;--muted:#8a7a6a;--card:#faf7f2;--border:#d8cfc0;}
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:'Noto Serif SC',serif;background:var(--paper);color:var(--ink);min-height:100vh;}
+  nav{display:flex;align-items:center;justify-content:space-between;padding:18px 48px;border-bottom:2px solid var(--ink);background:var(--paper);position:sticky;top:0;z-index:100;}
+  .logo{font-family:'Space Mono',monospace;font-size:1.1rem;font-weight:700;letter-spacing:.05em;color:var(--ink);text-decoration:none;}
+  .logo span{color:var(--accent);}
+  nav ul{display:flex;gap:28px;list-style:none;align-items:center;}
+  nav ul a{text-decoration:none;color:var(--ink);font-size:.88rem;letter-spacing:.04em;transition:color .2s;position:relative;}
+  nav ul a::after{content:'';position:absolute;bottom:-3px;left:0;width:0;height:2px;background:var(--accent);transition:width .25s;}
+  nav ul a:hover{color:var(--accent);}nav ul a:hover::after{width:100%;}
+  nav ul a.active{color:var(--accent);}nav ul a.active::after{width:100%;}
+  .nav-cta{background:var(--ink);color:var(--paper)!important;padding:7px 18px;border-radius:2px;font-size:.82rem!important;transition:background .2s!important;}
+  .nav-cta:hover{background:var(--accent)!important;}.nav-cta::after{display:none!important;}
+  .user-badge{font-family:'Space Mono',monospace;font-size:.75rem;color:var(--muted);letter-spacing:.04em;}
+
+  .page{max-width:1200px;margin:0 auto;padding:40px 48px;}
+
+  /* HEADER */
+  .page-header{border-bottom:2px solid var(--ink);padding-bottom:20px;margin-bottom:32px;display:grid;grid-template-columns:1fr auto;align-items:end;gap:24px;}
+  .page-header h2{font-size:2rem;font-weight:700;letter-spacing:-.02em;}
+  .page-header .sub{font-family:'Space Mono',monospace;font-size:.72rem;color:var(--muted);letter-spacing:.08em;margin-top:4px;}
+
+  /* ALGO STRIP — 6维度 */
+  .algo-strip{display:grid;grid-template-columns:repeat(6,1fr);border:2px solid var(--ink);margin-bottom:32px;}
+  .algo-item{padding:16px 12px;border-right:2px solid var(--ink);text-align:center;}
+  .algo-item:last-child{border-right:none;}
+  .algo-item:hover{background:var(--warm);}
+  .algo-num{font-family:'Space Mono',monospace;font-size:1.4rem;font-weight:700;color:var(--accent);line-height:1;margin-bottom:4px;}
+  .algo-label{font-size:.72rem;color:var(--muted);}
+
+  /* MATCH GRID */
+  .match-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:0;border-top:2px solid var(--ink);border-left:2px solid var(--ink);}
+  .match-card{background:var(--card);border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);padding:28px 30px;transition:background .2s;}
+  .match-card:hover{background:var(--warm);}
+  .mc-top{display:flex;align-items:center;gap:14px;margin-bottom:16px;}
+  .mc-avatar{width:48px;height:48px;border-radius:50%;border:2px solid var(--ink);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--paper);font-size:1.1rem;flex-shrink:0;}
+  .mc-info strong{display:block;font-size:.95rem;font-weight:700;margin-bottom:2px;}
+  .mc-info span{font-size:.75rem;color:var(--muted);font-family:'Space Mono',monospace;}
+  .mc-score-badge{margin-left:auto;font-family:'Space Mono',monospace;font-size:1.1rem;font-weight:700;}
+  .mc-score-badge.high{color:var(--accent2);}
+  .mc-score-badge.mid{color:var(--gold);}
+  .mc-score-badge.low{color:var(--accent);}
+  .mc-tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;}
+  .mc-tag{font-family:'Space Mono',monospace;font-size:.68rem;padding:3px 10px;border:1.5px solid var(--accent2);color:var(--accent2);border-radius:2px;}
+  .mc-pref{font-size:.82rem;color:var(--muted);line-height:1.6;margin-bottom:14px;}
+
+  /* 匹配度进度条 */
+  .bar-wrap{margin-bottom:16px;}
+  .bar-label{display:flex;justify-content:space-between;font-family:'Space Mono',monospace;font-size:.68rem;color:var(--muted);margin-bottom:5px;}
+  .bar-track{height:5px;background:var(--border);}
+  .bar-fill{height:100%;transition:width .8s ease;}
+  .bar-fill.high{background:var(--accent2);}
+  .bar-fill.mid{background:var(--gold);}
+  .bar-fill.low{background:var(--accent);}
+
+  /* 各维度分数明细 */
+  .score-details{display:none;margin-bottom:16px;padding:12px 0;border-top:1px solid var(--border);}
+  .score-details.show{display:block;}
+  .score-row{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+  .score-row:last-child{margin-bottom:0;}
+  .score-label{font-size:.72rem;color:var(--muted);width:70px;flex-shrink:0;}
+  .score-bar-track{flex:1;height:4px;background:var(--border);}
+  .score-bar-fill{height:100%;background:var(--accent2);transition:width .6s ease;}
+  .score-val{font-family:'Space Mono',monospace;font-size:.7rem;color:var(--muted);width:35px;text-align:right;}
+
+  .mc-actions{display:flex;gap:8px;align-items:center;}
+  .btn-match{flex:1;padding:9px;border:2px solid var(--ink);background:var(--ink);color:var(--paper);font-family:'Noto Serif SC',serif;font-size:.85rem;font-weight:700;cursor:pointer;transition:background .2s,color .2s;border-radius:2px;}
+  .btn-match:hover{background:var(--accent2);border-color:var(--accent2);}
+  .btn-chat{padding:9px 13px;border:2px solid var(--ink);background:var(--paper);color:var(--ink);font-size:.85rem;cursor:pointer;transition:background .2s;border-radius:2px;}
+  .btn-chat:hover{background:var(--warm);}
+  .btn-detail{padding:9px 13px;border:2px solid var(--border);background:var(--paper);color:var(--muted);font-size:.78rem;cursor:pointer;transition:all .2s;border-radius:2px;font-family:'Space Mono',monospace;}
+  .btn-detail:hover{border-color:var(--ink);color:var(--ink);}
+
+  .empty-state{padding:60px;text-align:center;color:var(--muted);grid-column:1/-1;border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);}
+  .empty-state a{color:var(--accent);text-decoration:none;font-weight:700;}
+
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 22px;font-size:.85rem;font-family:'Space Mono',monospace;z-index:999;opacity:0;transition:opacity .3s;pointer-events:none;border-radius:2px;}
+  .toast.show{opacity:1;}
+</style>
 </head>
 <body>
-    <div class="header">
-        <h1>校园学习搭子匹配系统</h1>
-        <div class="user-info">
-            <span id="userName">欢迎</span>
-            <a href="login.jsp">退出</a>
-        </div>
+<nav>
+  <a href="index.jsp" class="logo">Study<span>Buddy</span></a>
+  <ul>
+    <li><a href="index.jsp">首页</a></li>
+    <li><a href="demands.jsp">需求广场</a></li>
+    <li><a href="group.jsp">学习小组</a></li>
+    <li><a href="match.jsp" class="active">智能匹配</a></li>
+    <li><a href="chat.jsp">聊天</a></li>
+    <li><a href="profile.jsp">我的</a></li>
+    <li><span class="user-badge"><%= h(me.getName()) %></span></li>
+    <li><a href="user?action=logout" class="nav-cta" onclick="doLogout(event)">退出</a></li>
+  </ul>
+</nav>
+
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h2>智能匹配推荐</h2>
+      <div class="sub">SIX-DIMENSIONAL AI MATCH · TOP 10</div>
     </div>
+    <a href="publish.jsp" style="font-family:'Space Mono',monospace;font-size:.78rem;color:var(--muted);text-decoration:none;">没有结果？先<span style="color:var(--accent);font-weight:700;">发布需求 →</span></a>
+  </div>
 
-    <div class="nav">
-        <div class="nav-item" onclick="location.href='index.jsp'">
-            <div class="icon">🏠</div>
-            <div class="text">首页</div>
-        </div>
-        <div class="nav-item" onclick="location.href='demands.jsp'">
-            <div class="icon">📋</div>
-            <div class="text">需求广场</div>
-        </div>
-        <div class="nav-item" onclick="location.href='match.jsp'">
-            <div class="icon">🎯</div>
-            <div class="text">智能匹配</div>
-        </div>
-        <div class="nav-item" onclick="location.href='chat.jsp'">
-            <div class="icon">💬</div>
-            <div class="text">我的搭子</div>
-        </div>
-        <div class="nav-item" onclick="location.href='profile.jsp'">
-            <div class="icon">👤</div>
-            <div class="text">个人中心</div>
-        </div>
-    </div>
+  <div class="algo-strip">
+    <div class="algo-item"><div class="algo-num">25%</div><div class="algo-label">学科匹配</div></div>
+    <div class="algo-item"><div class="algo-num">25%</div><div class="algo-label">时间契合</div></div>
+    <div class="algo-item"><div class="algo-num">15%</div><div class="algo-label">位置偏好</div></div>
+    <div class="algo-item"><div class="algo-num">15%</div><div class="algo-label">信誉评分</div></div>
+    <div class="algo-item"><div class="algo-num">10%</div><div class="algo-label">学习方式</div></div>
+    <div class="algo-item"><div class="algo-num">10%</div><div class="algo-label">分类加分</div></div>
+  </div>
 
-    <div class="main-content">
-        <div class="page-title">
-            <h2>🎯 智能匹配推荐</h2>
-            <p>基于学科、时间、位置等多维度为您推荐最合适的学习搭子</p>
-        </div>
+  <div class="match-grid" id="matchGrid">
+    <div class="empty-state">⏳ 正在计算匹配度…</div>
+  </div>
+</div>
 
-        <div class="algorithm-info">
-            <h3>匹配度计算规则</h3>
-            <div class="item">
-                <span>📚 学科匹配度</span>
-                <span>占比 30%</span>
-            </div>
-            <div class="item">
-                <span>⏰ 时间匹配度</span>
-                <span>占比 30%</span>
-            </div>
-            <div class="item">
-                <span>📍 位置匹配度</span>
-                <span>占比 20%</span>
-            </div>
-            <div class="item">
-                <span>⭐ 信誉度</span>
-                <span>占比 20%</span>
-            </div>
-        </div>
+<div id="logoutModal" style="display:none;position:fixed;inset:0;background:rgba(26,16,8,.55);z-index:2000;align-items:center;justify-content:center;">
+  <div style="background:var(--paper);border:2px solid var(--ink);box-shadow:8px 8px 0 var(--ink);padding:40px 48px;text-align:center;min-width:280px;">
+    <div style="font-family:'Space Mono',monospace;font-size:.72rem;letter-spacing:.12em;color:var(--muted);margin-bottom:10px;">GOODBYE</div>
+    <div style="font-size:1.15rem;font-weight:700;margin-bottom:6px;">已退出登录</div>
+    <div style="font-size:.85rem;color:var(--muted);">正在返回首页…</div>
+  </div>
+</div>
 
-        <div class="match-list">
-            <h3>为您推荐</h3>
-            <div id="matchContainer">
-                <div class="loading">正在计算匹配度，请稍候...</div>
-            </div>
-        </div>
-    </div>
+<div class="toast" id="toast"></div>
 
-    <script src="https://cdn.bootcdn.net/ajax/libs/jquery/3.6.4/jquery.min.js"></script>
-    <script>
-        $(document).ready(function() {
-            loadRecommendations();
+<script>
+  function doLogout(e) {
+    e.preventDefault();
+    fetch('user', {method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'}, body:'action=logout'})
+      .finally(function() {
+        var m = document.getElementById('logoutModal');
+        m.style.display = 'flex';
+        setTimeout(function() { window.location.href = 'index.jsp'; }, 1500);
+      });
+  }
 
-            $.ajax({
-                url: 'user',
-                type: 'POST',
-                data: { action: 'getCurrentUser' },
-                success: function(response) {
-                    var result = JSON.parse(response);
-                    if (result.code === 200) {
-                        $('#userName').text(result.data.name);
-                    }
-                }
-            });
-        });
+  var colors=['#c84b2a','#2a7a5c','#d4a94a','#5c4a8a','#2a5c7a','#7a2a5c','#4a7a2a','#7a5c2a'];
+  function colorFor(n){return colors[(n||'?').charCodeAt(0)%colors.length];}
+  function showToast(m){var t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(function(){t.classList.remove('show');},2500);}
+  function esc(s){if(!s)return'';var d=document.createElement('div');d.appendChild(document.createTextNode(s));return d.innerHTML;}
 
-        function loadRecommendations() {
-            $.ajax({
-                url: 'match',
-                type: 'POST',
-                data: { action: 'recommend' },
-                success: function(response) {
-                    var result = JSON.parse(response);
-                    if (result.code === 200) {
-                        renderMatches(result.data);
-                    } else {
-                        $('#matchContainer').html('<div class="empty-state">' + result.message + '</div>');
-                    }
-                },
-                error: function() {
-                    $('#matchContainer').html('<div class="empty-state">加载失败，请刷新重试</div>');
-                }
-            });
-        }
+  function scoreClass(s){return s>=80?'high':s>=60?'mid':'low';}
 
-        function renderMatches(matches) {
-            if (!matches || matches.length === 0) {
-                $('#matchContainer').html('<div class="empty-state">暂无推荐，请先<a href="demands.jsp">发布学习需求</a>或完善个人信息</div>');
-                return;
-            }
+  fetch('match',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'action=recommend'})
+  .then(function(r){return r.json();})
+  .then(function(data){
+    var g=document.getElementById('matchGrid');
+    if(data.code!==200||!data.data||!data.data.length){
+      g.innerHTML='<div class="empty-state">暂无推荐结果，请先<a href="publish.jsp">发布学习需求</a>，系统才能为你匹配</div>';return;
+    }
+    var html='';
+    data.data.forEach(function(m,i){
+      var u=m.user,name=u.name||'同学',col=colorFor(name),score=m.score||0;
+      var tags=(u.subjectTags||'').split(',').filter(Boolean);
+      var cls=scoreClass(score);
 
-            var html = '';
-            matches.forEach(function(match) {
-                var user = match.user;
-                html += '<div class="match-item">';
-                html += '<div class="avatar">' + (user.name ? user.name.charAt(0) : '?') + '</div>';
-                html += '<div class="info">';
-                html += '<div class="name">' + (user.name || '未知') + '</div>';
-                html += '<div class="detail">';
-                html += '学科：' + (user.subjectTags || '未知') + ' | ';
-                html += '院系：' + (user.department || '未知');
-                html += '</div>';
-                html += '<div class="detail">';
-                html += '学习偏好：' + (user.studyPreference || '暂无');
-                html += '</div>';
-                html += '</div>';
-                html += '<div class="score">' + match.score.toFixed(1) + '%</div>';
-                html += '<button class="btn" onclick="sendMatchRequest(' + user.userId + ')">发起匹配</button>';
-                html += '</div>';
-            });
-            $('#matchContainer').html(html);
-        }
+      html+='<div class="match-card">';
+      html+='<div class="mc-top"><div class="mc-avatar" style="background:'+col+'">'+esc(name).charAt(0)+'</div>';
+      html+='<div class="mc-info"><strong>'+esc(name)+'</strong><span>'+esc(u.department||'')+(u.grade?' · '+esc(u.grade):'')+'</span></div>';
+      html+='<div class="mc-score-badge '+cls+'">'+score.toFixed(1)+'%</div></div>';
+      if(tags.length){html+='<div class="mc-tags">';tags.slice(0,5).forEach(function(t){html+='<span class="mc-tag">'+esc(t)+'</span>';});html+='</div>';}
+      if(u.studyPreference)html+='<div class="mc-pref">'+esc(u.studyPreference)+'</div>';
+      html+='<div class="bar-wrap"><div class="bar-label"><span>综合匹配度</span><span>'+score.toFixed(1)+'%</span></div>';
+      html+='<div class="bar-track"><div class="bar-fill '+cls+'" style="width:'+Math.min(score,100)+'%"></div></div></div>';
 
-        function sendMatchRequest(userId) {
-            if (confirm('确定要向该用户发起匹配请求吗？')) {
-                $.ajax({
-                    url: 'match',
-                    type: 'POST',
-                    data: { action: 'sendRequest', receiverId: userId, message: '我想和你成为学习搭子！' },
-                    success: function(response) {
-                        var result = JSON.parse(response);
-                        alert(result.message);
-                    }
-                });
-            }
-        }
-    </script>
+      // 各维度分数明细
+      html+='<div class="score-details" id="detail_'+i+'">';
+      var dims=[{l:'学科',v:m.subjectScore||0},{l:'时间',v:m.timeScore||0},{l:'位置',v:m.locationScore||0},{l:'信誉',v:m.reputationScore||0},{l:'方式',v:m.methodScore||0},{l:'分类',v:m.categoryScore||0}];
+      dims.forEach(function(d){
+        var dc=scoreClass(d.v);
+        html+='<div class="score-row"><span class="score-label">'+d.l+'</span><div class="score-bar-track"><div class="score-bar-fill" style="width:'+Math.min(d.v,100)+'%;background:'+(dc==='high'?'var(--accent2)':dc==='mid'?'var(--gold)':'var(--accent)')+'"></div></div><span class="score-val">'+d.v.toFixed(0)+'%</span></div>';
+      });
+      html+='</div>';
+
+      html+='<div class="mc-actions"><button class="btn-match" onclick="sendReq('+u.userId+')">发起匹配</button>';
+      html+='<button class="btn-detail" onclick="toggleDetail('+i+')">详情</button>';
+      html+='<button class="btn-chat" onclick="location.href=\'chat.jsp?receiverId='+u.userId+'\'">💬</button></div>';
+      html+='</div>';
+    });
+    g.innerHTML=html;
+  })
+  .catch(function(){document.getElementById('matchGrid').innerHTML='<div class="empty-state">加载失败，请刷新重试</div>';});
+
+  function toggleDetail(idx){
+    var el=document.getElementById('detail_'+idx);
+    if(el)el.classList.toggle('show');
+  }
+
+  function sendReq(uid){
+    fetch('match',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'action=sendRequest&receiverId='+uid+'&message=我想和你成为学习搭子！'})
+    .then(function(r){return r.json();}).then(function(d){showToast(d.message||'请求已发送');}).catch(function(){showToast('发送失败');});
+  }
+</script>
 </body>
 </html>

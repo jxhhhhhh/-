@@ -1,0 +1,71 @@
+@startuml 聊天顺序图
+title UC10 即时聊天 - 顺序图（含自动已读标记）
+
+actor "发送方用户" as Sender
+actor "接收方用户" as Receiver
+participant "chat.jsp\n(边界类)" as View
+participant "ChatServlet\n(控制类)" as Ctrl
+participant "ChatDAO\n(数据访问类)" as DAO
+database "MySQL" as DB
+
+== 加载搭子列表（含未读数+最后消息） ==
+
+Sender -> View : 打开聊天页面\n(携带receiverId参数)
+View -> Ctrl : POST /chat?action=myPartners
+Ctrl -> DAO : 查询匹配记录获取搭子列表
+DAO -> DB : SELECT * FROM match_record\nWHERE user_a_id=? OR user_b_id=?
+DB --> DAO : 匹配记录列表
+DAO --> Ctrl : List<MatchRecord>
+
+loop 每个搭子
+  Ctrl -> DAO : getUnreadCount(userId, partnerId)
+  DAO -> DB : SELECT COUNT(*) FROM chat_message\nWHERE receiver_id=? AND sender_id=?\nAND is_read=FALSE
+  DB --> DAO : 未读数
+  Ctrl -> DAO : getLastMessage(userId, partnerId)
+  DAO -> DB : SELECT * FROM chat_message\nWHERE (sender_id=? AND receiver_id=?)\nOR (...)\nORDER BY send_time DESC LIMIT 1
+  DB --> DAO : 最后一条消息
+end
+
+Ctrl --> View : JSON {code:200, data:[搭子列表\n含unreadCount和lastMessage]}
+View --> Sender : 渲染侧边栏（头像+未读角标+消息预览）
+
+== 打开聊天（自动标记已读） ==
+
+View -> Ctrl : POST /chat?action=history\n&partnerId=xxx
+Ctrl -> DAO : markAsReadByPair(userId, partnerId)
+DAO -> DB : UPDATE chat_message SET is_read=TRUE\nWHERE receiver_id=? AND sender_id=?\nAND is_read=FALSE
+DB --> DAO : 标记N条消息已读
+DAO --> Ctrl : 已读数量
+
+Ctrl -> DAO : findByUsers(uid1, uid2, 200)
+DAO -> DB : SELECT * FROM chat_message\nWHERE (sender_id=? AND receiver_id=?)\nOR (sender_id=? AND receiver_id=?)\nORDER BY send_time DESC LIMIT 200
+DB --> DAO : 历史消息列表
+DAO --> Ctrl : List<ChatMessage>
+Ctrl --> View : JSON {code:200, data:[...]}
+View --> Sender : 渲染历史消息
+
+== 发送消息 ==
+
+Sender -> View : 输入消息并发送
+View -> Ctrl : POST /chat?action=send\n(receiverId, content)
+Ctrl -> DAO : insert(chatMessage)
+DAO -> DB : INSERT INTO chat_message\n(sender_id, receiver_id, content, message_type)
+DB --> DAO : 插入成功
+DAO --> Ctrl : 消息ID
+Ctrl --> View : JSON {code:200, message:"发送成功"}
+View --> Sender : 消息显示在聊天框
+
+== 轮询更新（5秒间隔） ==
+
+Receiver -> View : 每5秒轮询
+View -> Ctrl : POST /chat?action=history\n&partnerId=xxx
+Ctrl -> DAO : markAsReadByPair(userId, partnerId)
+DAO -> DB : UPDATE ... SET is_read=TRUE
+Ctrl -> DAO : findByUsers(uid1, uid2, 200)
+DAO -> DB : SELECT ... ORDER BY send_time DESC LIMIT 200
+DB --> DAO : 最新消息列表
+DAO --> Ctrl : List<ChatMessage>
+Ctrl --> View : JSON {code:200, data:[...]}
+View --> Receiver : 更新聊天界面+清除侧边栏角标
+
+@enduml

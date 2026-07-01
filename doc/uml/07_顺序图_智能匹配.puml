@@ -1,0 +1,37 @@
+@startuml 智能匹配顺序图
+title UC07 智能匹配推荐 - 顺序图
+
+actor "学生用户" as User
+participant "match.jsp\n(边界类)" as View
+participant "MatchServlet\n(控制类)" as Ctrl
+participant "MatchingService\n(服务类)" as Svc
+participant "DemandDAO\n(数据访问类)" as DemandDAO
+participant "UserDAO\n(数据访问类)" as UserDAO
+database "MySQL" as DB
+
+User -> View : 点击"智能匹配"
+View -> Ctrl : GET /match?action=recommend
+Ctrl -> Ctrl : 从Session获取currentUser
+Ctrl -> Svc : getRecommendations(currentUser, 10)
+Svc -> DemandDAO : findLatestByUserId(currentUser.id)
+DemandDAO -> DB : SELECT * FROM study_demand\nWHERE user_id=? AND status='pending'\nORDER BY create_time DESC LIMIT 1
+DB --> DemandDAO : currentDemand
+DemandDAO --> Svc : currentDemand
+
+Svc -> UserDAO : findCandidates(currentUser.id)
+UserDAO -> DB : SELECT * FROM user\nWHERE user_id != ? LIMIT 100
+DB --> UserDAO : 候选用户列表
+UserDAO --> Svc : candidates
+
+loop 遍历每个候选用户
+  Svc -> DemandDAO : findLatestByUserId(candidate.id)
+  DemandDAO --> Svc : candidateDemand
+  Svc -> Svc : calculateMatchScore()\n学科(30%)+时间(30%)+位置(20%)+信誉(20%)
+end
+
+Svc -> Svc : 按得分降序排列，取前10
+Svc --> Ctrl : List<MatchResult>
+Ctrl --> View : JSON {code:200, data:[...]}
+View --> User : 展示推荐搭子列表（含匹配度）
+
+@enduml

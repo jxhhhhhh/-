@@ -1,0 +1,80 @@
+@startuml 系统架构包图
+title 系统架构 - 包图
+
+skinparam packageStyle rectangle
+
+package "表现层 (Presentation Layer)" {
+  package "JSP Pages" {
+    [index.jsp]
+    [login.jsp]
+    [register.jsp]
+    [demands.jsp]
+    [publish.jsp]
+    [match.jsp]
+    [chat.jsp]
+    [profile.jsp]
+    [group.jsp]
+  }
+}
+
+package "控制层 (Controller Layer)" {
+  [BaseServlet]
+  [UserServlet]
+  [DemandServlet]
+  [MatchServlet]
+  [ChatServlet]
+  [RatingServlet]
+  [StudyGroupServlet]
+}
+
+package "业务层 (Service Layer)" {
+  [UserService]
+  [MatchingService]
+}
+
+package "数据访问层 (DAO Layer)" {
+  [UserDAO]
+  [DemandDAO]
+  [MatchRequestDAO]
+  [MatchRecordDAO]
+  [ChatDAO]
+  [RatingDAO]
+  [StudyGroupDAO]
+  [DBUtil\n(HikariCP连接池)]
+}
+
+package "模型层 (Model Layer)" {
+  [User]
+  [StudyDemand]
+  [MatchRequest]
+  [MatchRecord]
+  [ChatMessage]
+  [Rating]
+  [StudyGroup]
+}
+
+package "工具层 (Util Layer)" {
+  [MD5Util]
+}
+
+database "MySQL 8.0\nstudybuddy" as DB {
+  [user]
+  [study_demand]
+  [match_request]
+  [match_record]
+  [chat_message]
+  [rating]
+  [study_group]
+  [group_member]
+}
+
+[JSP Pages] --> [控制层 (Controller Layer)] : HTTP Request (fetch API)
+[控制层 (Controller Layer)] --> [业务层 (Service Layer)] : 调用
+[控制层 (Controller Layer)] --> [数据访问层 (DAO Layer)] : 直接调用
+[业务层 (Service Layer)] --> [数据访问层 (DAO Layer)] : 调用
+[数据访问层 (DAO Layer)] --> DB : JDBC (HikariCP)
+[控制层 (Controller Layer)] --> [模型层 (Model Layer)] : 使用
+[业务层 (Service Layer)] --> [模型层 (Model Layer)] : 使用
+[业务层 (Service Layer)] --> [工具层 (Util Layer)] : 使用
+
+@enduml

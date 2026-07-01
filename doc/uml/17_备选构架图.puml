@@ -1,0 +1,94 @@
+@startuml 备选构架图
+title 备选构架对比与最终选择
+
+skinparam packageStyle rectangle
+skinparam noteBackgroundColor LightYellow
+
+' ========== 方案A ==========
+package "方案A：传统MVC架构（最终采用）" as PlanA #LightGreen {
+
+  package "表现层" as A_View {
+    [JSP + JavaScript\n(服务端渲染 + fetch异步请求)]
+  }
+
+  package "控制层" as A_Ctrl {
+    [Servlet 控制器\n(UserServlet / DemandServlet / MatchServlet / ...)]
+  }
+
+  package "业务层" as A_Svc {
+    [Service 服务类\n(UserService / MatchingService)]
+  }
+
+  package "持久层" as A_DAO {
+    [DAO 数据访问类 + JDBC\n(HikariCP连接池)]
+  }
+
+  package "模型层" as A_Model {
+    [JavaBean 实体类\n(User / StudyDemand / MatchRecord / ...)]
+  }
+
+  database "MySQL 8.0" as A_DB
+
+  A_View --> A_Ctrl : HTTP请求
+  A_Ctrl --> A_Svc : 调用业务逻辑
+  A_Ctrl --> A_DAO : 直接调用
+  A_Svc --> A_DAO : 调用数据访问
+  A_DAO --> A_DB : JDBC
+  A_Ctrl --> A_Model : 使用
+  A_Svc --> A_Model : 使用
+}
+
+' ========== 方案B ==========
+package "方案B：前后端分离架构（备选）" as PlanB #LightCoral {
+
+  package "前端层" as B_View {
+    [Vue.js / React SPA\n(RESTful API调用)]
+  }
+
+  package "接口层" as B_Ctrl {
+    [Spring Boot Controller\n(@RestController + JSON)]
+  }
+
+  package "业务层" as B_Svc {
+    [Spring Service\n(@Service + 依赖注入)]
+  }
+
+  package "持久层" as B_DAO {
+    [MyBatis / JPA Mapper\n(ORM映射)]
+  }
+
+  package "模型层" as B_Model {
+    [JavaBean 实体类\n(同方案A)]
+  }
+
+  database "MySQL 8.0" as B_DB
+
+  B_View --> B_Ctrl : RESTful API (JSON)
+  B_Ctrl --> B_Svc : @Autowired
+  B_Svc --> B_DAO : @Autowired
+  B_DAO --> B_DB : MyBatis/JPA
+  B_Ctrl --> B_Model : 使用
+  B_Svc --> B_Model : 使用
+}
+
+' ========== 对比说明 ==========
+note as Compare
+  **方案对比：**
+  ┌──────────┬──────────────────┬──────────────────┐
+  │   维度   │  方案A（MVC）    │  方案B（分离）    │
+  ├──────────┼──────────────────┼──────────────────┤
+  │ 技术栈   │ JSP+Servlet+JDBC │ Vue+SpringBoot   │
+  │ 学习成本 │ 低（课程已学）    │ 高（需额外框架）  │
+  │ 开发效率 │ 中（同步渲染）    │ 高（前后端并行）  │
+  │ 部署难度 │ 低（单WAR包）    │ 中（前后端分开）  │
+  │ 可维护性 │ 中               │ 高               │
+  │ 适用场景 │ 课程设计/小型系统 │ 生产级项目       │
+  └──────────┴──────────────────┴──────────────────┘
+
+  **最终选择方案A**：
+  1. 技术栈与课程教学一致，学习成本最低
+  2. 单体部署简单，适合课程设计规模
+  3. JSP+Servlet+JDBC是Java Web经典组合
+end note
+
+@enduml

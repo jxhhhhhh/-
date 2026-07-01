@@ -1,0 +1,27 @@
+@startuml 注册顺序图
+title UC01 用户注册 - 顺序图
+
+actor "学生用户" as User
+participant "register.jsp\n(边界类)" as View
+participant "UserServlet\n(控制类)" as Ctrl
+participant "UserService\n(服务类)" as Svc
+participant "UserDAO\n(数据访问类)" as DAO
+database "MySQL\nstudybuddy" as DB
+
+User -> View : 填写注册表单并提交
+View -> Ctrl : POST /user?action=register\n(username, password, name, ...)
+Ctrl -> Svc : register(user)
+Svc -> DAO : findByUsername(username)
+DAO -> DB : SELECT * FROM user WHERE username=?
+DB --> DAO : 查询结果
+DAO --> Svc : null (用户名不存在)
+Svc -> Svc : MD5加密密码
+Svc -> DAO : insert(user)
+DAO -> DB : INSERT INTO user(...)
+DB --> DAO : 插入成功，返回userId
+DAO --> Svc : user对象(含userId)
+Svc --> Ctrl : 注册成功的User对象
+Ctrl --> View : JSON {code:200, message:"注册成功"}
+View --> User : 提示注册成功，跳转登录页
+
+@enduml

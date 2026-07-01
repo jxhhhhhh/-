@@ -1,0 +1,115 @@
+@startuml 系统架构组件图
+title 校园学习搭子匹配系统 — 组件图
+
+skinparam componentStyle uml2
+skinparam backgroundColor #FEFEFE
+skinparam component {
+  BackgroundColor #F5F5F5
+  BorderColor #455A64
+  ArrowColor #455A64
+}
+skinparam package {
+  BackgroundColor #ECEFF1
+  BorderColor #607D8B
+}
+skinparam database {
+  BackgroundColor #FFF8E1
+}
+
+' ── 表现层 ──
+package "表现层" {
+  [JSP 页面\n(9个视图)] as jsp
+}
+
+' ── 控制层 ──
+package "控制层" {
+  component "BaseServlet" as base
+  component "UserServlet" as uc
+  component "DemandServlet" as dc
+  component "MatchServlet" as mc
+  component "ChatServlet" as cc
+  component "RatingServlet" as rc
+  component "StudyGroupServlet" as gc
+
+  base <|-- uc
+  base <|-- dc
+  base <|-- mc
+  base <|-- cc
+  base <|-- rc
+  base <|-- gc
+}
+
+' ── 业务层 ──
+package "业务层" {
+  [UserService] as us
+  [MatchingService] as ms
+}
+
+' ── 数据访问层 ──
+package "数据访问层" {
+  [UserDAO] as ud
+  [DemandDAO] as dd
+  [MatchRequestDAO] as mrd
+  [MatchRecordDAO] as mrc
+  [ChatDAO] as cd
+  [RatingDAO] as rd
+  [StudyGroupDAO] as gd
+  [DBUtil] as dbutil
+}
+
+' ── 模型层 ──
+package "模型层" {
+  [User] as u
+  [StudyDemand] as sd
+  [MatchRequest / MatchRecord] as mr
+  [ChatMessage] as cm
+  [Rating] as rt
+  [StudyGroup] as sg
+}
+
+' ── 工具 ──
+[MD5Util] as md5
+
+' ── 数据库 ──
+database "MySQL\nstudybuddy" as mysql
+
+' ── 主要依赖 ──
+jsp --> base : HTTP POST\naction=xxx
+
+uc --> us
+mc --> ms
+
+us --> ud
+us --> md5
+ms --> ud
+ms --> dd
+ms --> mrc
+
+dc --> dd
+cc --> cd
+rc --> rd
+rc --> ud
+gc --> gd
+
+ud --> dbutil
+dd --> dbutil
+mrd --> dbutil
+mrc --> dbutil
+cd --> dbutil
+rd --> dbutil
+gd --> dbutil
+dbutil --> mysql : JDBC
+
+note right of base
+  反射分发：action 参数
+  映射到子类方法
+end note
+
+note bottom of ms
+  六维加权匹配算法
+  学科25% + 时间25%
+  位置15% + 信誉15%
+  方式10% + 类别10%
+end note
+
+@enduml

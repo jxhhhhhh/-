@@ -1,5 +1,6 @@
 package com.campus.studybuddy.controller;
 
+import com.campus.studybuddy.dao.UserDAO;
 import com.campus.studybuddy.model.User;
 import com.campus.studybuddy.service.UserService;
 import com.google.gson.Gson;
@@ -15,8 +16,17 @@ import java.util.Map;
 
 @WebServlet("/user")
 public class UserServlet extends BaseServlet {
-    private UserService userService = new UserService();
-    private Gson gson = new Gson();
+    private final UserService userService = new UserService();
+    private final UserDAO userDAO = new UserDAO();
+    private final Gson gson = new Gson();
+
+    /** 清除敏感字段，防止密码哈希和 API Key 泄露到前端 */
+    private User sanitize(User user) {
+        if (user == null) return null;
+        user.setPassword(null);
+        return user;
+    }
+
 
     public String register(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         String username = req.getParameter("username");
@@ -46,7 +56,7 @@ public class UserServlet extends BaseServlet {
         if (result != null) {
             map.put("code", 200);
             map.put("message", "注册成功");
-            map.put("data", result);
+            map.put("data", sanitize(result));
         } else {
             map.put("code", 400);
             map.put("message", "注册失败，用户名可能已存在");
@@ -65,10 +75,11 @@ public class UserServlet extends BaseServlet {
 
         if (user != null) {
             HttpSession session = req.getSession();
+            user.setPassword(null); // 不在 session 中保存密码哈希
             session.setAttribute("user", user);
             map.put("code", 200);
             map.put("message", "登录成功");
-            map.put("data", user);
+            map.put("data", sanitize(user));
         } else {
             map.put("code", 401);
             map.put("message", "用户名或密码错误");
@@ -98,10 +109,45 @@ public class UserServlet extends BaseServlet {
         if (user != null) {
             map.put("code", 200);
             map.put("message", "获取成功");
-            map.put("data", user);
+            map.put("data", sanitize(user));
         } else {
             map.put("code", 401);
             map.put("message", "未登录");
+        }
+
+        resp.getWriter().write(gson.toJson(map));
+        return null;
+    }
+
+    public String update(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+        HttpSession session = req.getSession();
+        User user = (User) session.getAttribute("user");
+        Map<String, Object> map = new HashMap<>();
+
+        if (user == null) {
+            map.put("code", 401);
+            map.put("message", "请先登录");
+            resp.getWriter().write(gson.toJson(map));
+            return null;
+        }
+
+        user.setName(req.getParameter("name"));
+        user.setGender(req.getParameter("gender"));
+        user.setPhone(req.getParameter("phone"));
+        user.setDepartment(req.getParameter("department"));
+        user.setGrade(req.getParameter("grade"));
+        user.setSubjectTags(req.getParameter("subjectTags"));
+        user.setStudyPreference(req.getParameter("studyPreference"));
+
+        boolean ok = userDAO.update(user);
+        if (ok) {
+            session.setAttribute("user", user);
+            map.put("code", 200);
+            map.put("message", "保存成功");
+            map.put("data", sanitize(user));
+        } else {
+            map.put("code", 500);
+            map.put("message", "保存失败");
         }
 
         resp.getWriter().write(gson.toJson(map));

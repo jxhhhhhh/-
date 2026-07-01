@@ -1,0 +1,62 @@
+@startuml VOPC类图_用户注册
+title UC01 用户注册 - VOPC参与类图
+
+skinparam classAttributeIconSize 0
+
+class "register.jsp" <<boundary>> {
+  +显示注册表单()
+  +提交表单数据()
+  +显示注册结果()
+}
+
+class "UserServlet" <<control>> {
+  -userService: UserService
+  -userDAO: UserDAO
+  -gson: Gson
+  +register(req, resp): String
+  +login(req, resp): String
+  +logout(req, resp): String
+  +getCurrentUser(req, resp): String
+  +update(req, resp): String
+}
+
+class "UserService" <<service>> {
+  -userDAO: UserDAO
+  +register(user: User): User
+  +login(username, password): User
+  +getUserById(userId): User
+  +updateUser(user): boolean
+}
+
+class "UserDAO" <<dao>> {
+  +insert(user: User): int
+  +findByUsername(username): User
+  +findById(userId): User
+  +findByIds(userIds): Map<Integer,User>
+  +update(user): boolean
+  +updateReputation(userId, rep): boolean
+}
+
+class "User" <<entity>> {
+  -userId: int
+  -username: String
+  -password: String
+  -name: String
+  -gender: String
+  -department: String
+  -grade: String
+  -phone: String
+  -subjectTags: String
+  -studyPreference: String
+  -reputation: double
+  -createTime: Date
+  -isAdmin: boolean
+}
+
+"register.jsp" --> "UserServlet" : HTTP POST /user?action=register
+"UserServlet" --> "UserService" : register(user)
+"UserService" --> "UserDAO" : findByUsername() / insert()
+"UserDAO" --> "User" : 创建/返回
+"UserService" --> "User" : MD5加密密码
+
+@enduml
